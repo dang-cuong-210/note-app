@@ -8,6 +8,7 @@ export type ViewType =
   | { kind: 'archived' }
   | { kind: 'trash' }
   | { kind: 'settings' }
+  | { kind: 'habits' }
   | { kind: 'folder'; id: string }
   | { kind: 'tag'; name: string };
 

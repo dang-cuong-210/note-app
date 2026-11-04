@@ -8,6 +8,7 @@ import { AuthScreen } from '@/components/AuthScreen';
 import { Sidebar } from '@/components/Sidebar';
 import { DesktopSidebar } from '@/components/DesktopSidebar';
 import { TanookiDashboard } from '@/components/TanookiDashboard';
+import { HabitTrackerDashboard } from '@/components/HabitTrackerDashboard';
 import { NoteList } from '@/components/NoteList';
 import { NoteEditor } from '@/components/NoteEditor';
 import { DesktopEditorToolsPanel } from '@/components/DesktopEditorToolsPanel';
@@ -180,7 +181,7 @@ function AppContent() {
   // Keep desktop selection inside the active note-list view, including when
   // note actions change membership (pin, archive, folder, or tag).
   useLayoutEffect(() => {
-    if (!data.loaded || !isDesktop || view.kind === 'home' || view.kind === 'settings') return;
+    if (!data.loaded || !isDesktop || view.kind === 'home' || view.kind === 'settings' || view.kind === 'habits') return;
     const nextSelectedNoteId = reconcileDesktopSelection({
       notes: data.notes,
       view,
@@ -248,7 +249,7 @@ function AppContent() {
     }
   }, []);
 
-  const editorVisible = Boolean(selectedNoteId) && view.kind !== 'settings' && view.kind !== 'trash' &&
+  const editorVisible = Boolean(selectedNoteId) && view.kind !== 'settings' && view.kind !== 'habits' && view.kind !== 'trash' &&
     !(isDesktop && view.kind === 'home') &&
     !( !isDesktop && (mobileDestination === 'folders' || mobileDestination === 'more' || (mobileDestination === 'home' && view.kind === 'home')) );
   const activeEditorSessionRef = useRef<{ id: string | null; visible: boolean }>({ id: null, visible: false });
@@ -269,7 +270,7 @@ function AppContent() {
     setView(v);
     setMobileDestination(getMobileDestinationAfterView(v));
     if (v.kind !== 'settings') setSearchQuery('');
-    if (v.kind === 'settings' || v.kind === 'home' || v.kind === 'recent' || v.kind === 'folder') setSelectedNoteId(null);
+    if (v.kind === 'settings' || v.kind === 'habits' || v.kind === 'home' || v.kind === 'recent' || v.kind === 'folder') setSelectedNoteId(null);
   };
 
   const handleSearchSubmit = (query: string) => {
@@ -498,9 +499,10 @@ function AppContent() {
   const showHome = view.kind === 'home' && isDesktop;
   const showMobileHome = !isDesktop && mobileDestination === 'home' && view.kind === 'home';
   const showMobileFolders = !isDesktop && mobileDestination === 'folders';
-  const showMobileMore = !isDesktop && mobileDestination === 'more' && view.kind !== 'settings';
+  const showMobileMore = !isDesktop && mobileDestination === 'more' && view.kind !== 'settings' && view.kind !== 'habits';
   const showMobileWorkspace = !isDesktop && !selectedNoteId && mobileDestination === 'search' && (view.kind === 'folder' || view.kind === 'archived');
-  const showEditor = view.kind !== 'settings' && view.kind !== 'trash' && !showHome && !showMobileHome && !showMobileFolders && !showMobileMore && !showMobileWorkspace;
+  const showHabits = view.kind === 'habits';
+  const showEditor = view.kind !== 'settings' && view.kind !== 'habits' && view.kind !== 'trash' && !showHome && !showMobileHome && !showMobileFolders && !showMobileMore && !showMobileWorkspace;
   const showSettings = view.kind === 'settings';
   const showMobileBottomNav = shouldShowMobileBottomNav(isDesktop, selectedNoteId, view) && mobileDestination !== 'all' && view.kind !== 'trash' && view.kind !== 'recent' && !showMobileWorkspace;
 
@@ -633,7 +635,9 @@ function AppContent() {
           </div>
         )}
 
-        {showHome ? (
+        {showHabits ? (
+          <HabitTrackerDashboard userId={user.id} />
+        ) : showHome ? (
           <TanookiDashboard
             notes={data.notes}
             folders={data.folders}

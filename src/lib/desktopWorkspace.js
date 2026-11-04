@@ -7,6 +7,7 @@ export function getDesktopViewLabel(view, folders) {
     case 'archived': return 'Lưu trữ';
     case 'trash': return 'Thùng rác';
     case 'settings': return 'Cài đặt';
+    case 'habits': return 'Thói quen';
     case 'folder': return folders.find((folder) => folder.id === view.id)?.name || 'Thư mục';
     case 'tag': return `#${view.name}`;
   }

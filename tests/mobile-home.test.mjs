@@ -132,7 +132,7 @@ test('Create New uses the existing immediate note-creation flow', async () => {
 test('desktop Dashboard remains on its existing separate rendering branch', async () => {
   const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
   assert.match(app, /const showHome = view\.kind === 'home' && isDesktop/);
-  assert.match(app, /\{showHome \? \([\s\S]*?<TanookiDashboard/);
+  assert.match(app, /showHabits \? \([\s\S]*?showHome \? \([\s\S]*?<TanookiDashboard/);
   assert.match(app, /\) : showMobileHome \? \([\s\S]*?<MobileHome/);
 });
 

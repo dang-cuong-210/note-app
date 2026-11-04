@@ -6,7 +6,7 @@ export function getInitialView() {
 }
 
 export function shouldAutoSelectNote(view) {
-  return view.kind !== 'home' && view.kind !== 'settings' && view.kind !== 'trash';
+  return view.kind !== 'home' && view.kind !== 'settings' && view.kind !== 'trash' && view.kind !== 'habits';
 }
 
 export function getDashboardNoteDestination(noteId) {
