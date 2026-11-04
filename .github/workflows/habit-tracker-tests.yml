@@ -5,14 +5,22 @@ on:
       - feat/habit-tracker-foundation
     paths:
       - 'src/features/habits/**'
+      - 'supabase/migrations/*habit*'
       - 'tests/habitCalendar.test.mjs'
       - 'tests/habitFoundation.test.mjs'
+      - 'tests/habitMigrations.postgres.test.mjs'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/habit-tracker-tests.yml'
   pull_request:
     paths:
       - 'src/features/habits/**'
+      - 'supabase/migrations/*habit*'
       - 'tests/habitCalendar.test.mjs'
       - 'tests/habitFoundation.test.mjs'
+      - 'tests/habitMigrations.postgres.test.mjs'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/habit-tracker-tests.yml'
 jobs:
   habit-foundation:
@@ -22,5 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Run Habit Tracker foundation tests
-        run: node --test tests/habitCalendar.test.mjs tests/habitFoundation.test.mjs
+      - name: Install dependencies
+        run: npm ci
+      - name: Run Habit Tracker foundation and PostgreSQL integration tests
+        run: node --test tests/habitCalendar.test.mjs tests/habitFoundation.test.mjs tests/habitMigrations.postgres.test.mjs
