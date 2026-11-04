@@ -30,3 +30,9 @@ export interface HabitLog {
   checkin_date: HabitDate;
   completed_at: string;
 }
+
+export type CreateHabitInput = Pick<Habit, 'name' | 'icon' | 'color' | 'timezone' | 'start_date'> & {
+  weekdays: HabitWeekday[];
+};
+
+export type UpdateHabitInput = Partial<Pick<Habit, 'name' | 'icon' | 'color' | 'status'>>;
