@@ -247,10 +247,10 @@ export function HabitTrackerDashboard({ userId }: HabitTrackerDashboardProps) {
           </div>
           {historyLoading ? <LoadingState label="Đang tải tiến độ…" /> : visibleHabits.length ? <div className="tanooki-habit-week-grid" role="table" aria-label="Tiến độ 7 ngày theo thói quen">
             <div className="tanooki-habit-week-row is-header" role="row">
-              <span role="columnheader" className="tanooki-habit-week-label-spacer">Thói quen</span>
+              <span role="columnheader" className="tanooki-habit-week-label-spacer" aria-label="Thói quen" />
               {weekdayOptions.map(({ value, short }) => {
                 const date = getWeekHabitDate(displayWeekStart, weekOffset, value - 1);
-                return <span key={value} role="columnheader" className={date === localToday ? 'is-today' : ''}><b>{short}</b><small>{shortDate(date)}</small></span>;
+                return <span key={value} role="columnheader" className={date === localToday ? 'is-today' : ''}><b>{short}</b></span>;
               })}
             </div>
             {visibleHabits.map((habit) => {

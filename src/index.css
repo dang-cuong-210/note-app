@@ -843,14 +843,14 @@
   .tanooki-habit-secondary-button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: var(--radius-button); background: var(--bg); padding: 0 16px; color: var(--text-secondary); font-size: 14px; font-weight: 550; }
   .tanooki-habit-secondary-button:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); }
   .tanooki-habit-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 23px; }
-  .tanooki-habit-summary-card { display: flex; min-width: 0; min-height: 88px; align-items: center; gap: 15px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--bg); padding: 15px 19px; }
+  .tanooki-habit-summary-card { display: flex; min-width: 0; min-height: 88px; align-items: center; gap: 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--bg); padding: 15px; }
   .tanooki-habit-summary-icon { display: grid; width: 40px; height: 40px; flex: none; place-items: center; border-radius: 50%; background: var(--accent-light); color: var(--accent); }
   .tanooki-habit-summary-icon > svg { width: 25px; height: 25px; stroke-width: 2.2; }
   .tanooki-habit-summary-icon.tone-ochre { background: color-mix(in srgb, var(--tanooki-ochre) 15%, var(--bg)); color: var(--tanooki-ochre); }
   .tanooki-habit-summary-icon.tone-green { background: #E7F3E8; color: #4D9D55; }
   .dark .tanooki-habit-summary-icon.tone-green { background: #2E4834; color: #82C987; }
   .tanooki-habit-summary-copy { display: grid; min-width: 0; gap: 3px; }
-  .tanooki-habit-summary-copy > span { overflow: hidden; color: var(--text-secondary); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+  .tanooki-habit-summary-copy > span { overflow: hidden; color: var(--text-secondary); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
   .tanooki-habit-summary-copy > strong { font-size: 22px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
   .tanooki-habit-main-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); align-items: start; gap: 19px 22px; }
   .tanooki-habit-panel { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--bg); padding: 18px 21px; }
@@ -873,8 +873,8 @@
   .tanooki-habit-today-copy > strong, .tanooki-habit-list-name > strong { overflow: hidden; font-size: 14px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
   .tanooki-habit-today-copy > span, .tanooki-habit-list-name > span { overflow: hidden; color: var(--text-tertiary); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
   .tanooki-habit-streak, .tanooki-habit-list-streak { display: inline-flex; flex: none; align-items: center; gap: 5px; color: var(--accent); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .tanooki-habit-week-heading { align-items: flex-start; flex-direction: column; gap: 8px; margin-bottom: 13px; }
-  .tanooki-habit-week-nav { display: grid; width: 100%; grid-template-columns: 36px minmax(0, 1fr) 36px; align-items: center; justify-items: center; color: var(--text-secondary); }
+  .tanooki-habit-week-heading { align-items: center; flex-direction: row; gap: 8px; margin-bottom: 13px; }
+  .tanooki-habit-week-nav { display: grid; width: auto; min-width: 196px; grid-template-columns: 30px minmax(0, 1fr) 30px; align-items: center; justify-items: center; color: var(--text-secondary); }
   .tanooki-habit-week-nav > span { color: var(--text); font-size: 12px; font-weight: 550; font-variant-numeric: tabular-nums; }
   .tanooki-habit-week-nav > button { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 8px; color: var(--text-secondary); }
   .tanooki-habit-week-nav > button:hover:not(:disabled) { background: var(--bg-hover); color: var(--accent); }
@@ -883,10 +883,9 @@
   .tanooki-habit-week-row { display: grid; min-width: 0; grid-template-columns: minmax(42px, 1.1fr) repeat(7, minmax(26px, 1fr)); align-items: center; border-top: 1px solid var(--border); }
   .tanooki-habit-week-row.is-header { min-height: 44px; border-top: 0; }
   .tanooki-habit-week-row:not(.is-header) { min-height: 44px; }
-  .tanooki-habit-week-row.is-header > span:not(:first-child) { display: grid; justify-items: center; gap: 1px; color: var(--text-secondary); font-size: 11px; }
+  .tanooki-habit-week-row.is-header > span:not(:first-child) { display: grid; justify-items: center; color: var(--text-secondary); font-size: 11px; }
   .tanooki-habit-week-row.is-header b { font-weight: 600; }
-  .tanooki-habit-week-row.is-header small { color: var(--text-tertiary); font-size: 9px; }
-  .tanooki-habit-week-row.is-header .is-today b, .tanooki-habit-week-row.is-header .is-today small { color: var(--accent); }
+  .tanooki-habit-week-row.is-header .is-today b { color: var(--accent); }
   .tanooki-habit-week-label-spacer { overflow: hidden; color: var(--text-tertiary); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
   .tanooki-habit-week-icon { display: grid; width: 30px; height: 34px; place-items: center; overflow: hidden; font-size: 22px; }
   .tanooki-habit-week-row.is-inactive .tanooki-habit-week-icon { filter: grayscale(.7); opacity: .6; }
@@ -966,6 +965,10 @@
     .tanooki-desktop-sidebar { width: 250px; }
     .tanooki-dashboard-header { padding: 22px; }
   }
+  @media (max-width: 1299px) {
+    .tanooki-habit-week-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+    .tanooki-habit-week-nav { width: 100%; }
+  }
   @media (max-width: 1199px) {
     .tanooki-habits-content { padding-inline: 25px; }
     .tanooki-habit-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -998,7 +1001,6 @@
     .tanooki-habit-streak { gap: 3px; font-size: 10px; }
     .tanooki-habit-emoji { width: 28px; font-size: 21px; }
     .tanooki-habit-week-row { grid-template-columns: minmax(32px, .8fr) repeat(7, minmax(25px, 1fr)); }
-    .tanooki-habit-week-row.is-header small { font-size: 8px; }
     .tanooki-habit-week-cell { width: 25px; height: 25px; }
     .tanooki-habit-list-row { gap: 6px; }
     .tanooki-habit-list-name > strong { font-size: 11px; }
