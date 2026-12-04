@@ -192,7 +192,7 @@ test('check-ins accept scheduled dates and reject future, pre-start, and off-sch
   await rejectsSql(insertLog(habit, shiftDate(habit.startDate, -1)), /outside permitted range/);
 
   const todayWeekday = (new Date(`${today}T00:00:00Z`).getUTCDay() || 7);
-  const offDay = shiftDate(today, -((todayWeekday % 7) + 1));
+  const offDay = shiftDate(today, -1);
   const weekdays = [((todayWeekday % 7) + 1)];
   const offScheduleHabit = await createHabit({
     startDate: shiftDate(today, -14), weekdays,

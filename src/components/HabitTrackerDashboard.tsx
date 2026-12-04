@@ -186,6 +186,7 @@ export function HabitTrackerDashboard({ userId }: HabitTrackerDashboardProps) {
 
   return <section className="tanooki-habits-dashboard" aria-labelledby="habits-page-title">
     <div className="tanooki-habits-content">
+      <div className="tanooki-habit-mobile-brand"><TanookiMark /><span>Tanooki</span></div>
       <header className="tanooki-habits-header">
         <div className="tanooki-habits-title-copy">
           <div className="tanooki-habits-title-line"><CalendarCheck size={30} aria-hidden="true" /><h1 id="habits-page-title">Thói quen</h1></div>

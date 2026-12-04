@@ -890,7 +890,11 @@ function AppContent() {
           onSearch={openMobileSearch}
           onNew={createMobileNote}
           onFolders={() => { setMobileDestination('folders'); setSelectedNoteId(null); }}
-          onMore={() => { setMobileDestination('more'); setSelectedNoteId(null); }}
+          onMore={() => {
+            setMobileDestination('more');
+            if (view.kind === 'habits') setView({ kind: 'all' });
+            setSelectedNoteId(null);
+          }}
         />
       )}
       {diagnosticsPanel}

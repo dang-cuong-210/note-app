@@ -15,6 +15,7 @@ const [dashboard, sidebar, app] = await Promise.all([
   readFile(new URL('../src/components/DesktopSidebar.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/App.tsx', import.meta.url), 'utf8'),
 ]);
+const mobileNavigation = await readFile(new URL('../src/components/MobileAppNavigation.tsx', import.meta.url), 'utf8');
 
 test('dashboard calendar helpers use ISO weeks and timezone-local dates', () => {
   const instant = new Date('2026-11-04T16:30:00.000Z');
@@ -51,6 +52,19 @@ test('desktop sidebar adds only the Thói quen CalendarCheck navigation entry', 
   assert.match(sidebar, /label: 'Thói quen', icon: CalendarCheck, view: \{ kind: 'habits' \}/);
   assert.match(app, /<HabitTrackerDashboard userId=\{user\.id\} \/>/);
   assert.match(app, /view\.kind !== 'habits'/);
+});
+
+test('mobile More menu opens the shared Habit Tracker dashboard', () => {
+  assert.match(mobileNavigation, /label: 'Thói quen', icon: CalendarCheck, action: \(\) => onNavigate\(\{ kind: 'habits' \}\)/);
+  assert.match(app, /const showMobileMore = .*view\.kind !== 'habits'/);
+  assert.match(app, /const showHabits = view\.kind === 'habits'/);
+  assert.match(app, /if \(view\.kind === 'habits'\) setView\(\{ kind: 'all' \}\)/);
+});
+
+test('Habit Tracker reuses the shared dashboard and adds a mobile Tanooki brand header', () => {
+  assert.match(dashboard, /tanooki-habit-mobile-brand.*TanookiMark.*Tanooki/s);
+  assert.match(dashboard, /habitState\.checkIn\(habit\.id, date\)/);
+  assert.match(dashboard, /habitState\.undoCheckIn\(habit\.id, date\)/);
 });
 
 test('dashboard loads real Habit schedules/logs, toggles check-ins and disables future dates', () => {

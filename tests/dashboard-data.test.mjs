@@ -154,6 +154,11 @@ test('mobile settings remains in the More destination', () => {
   assert.equal(getMobileDestinationAfterView({ kind: 'settings' }), 'more');
 });
 
+test('mobile Habit Tracker remains inside the existing More destination', () => {
+  assert.equal(getMobileDestinationAfterView({ kind: 'habits' }), 'more');
+  assert.equal(shouldShowMobileBottomNav(false, null, { kind: 'habits' }), true);
+});
+
 test('mobile Home view maps to the Home destination', () => {
   assert.equal(getMobileDestinationAfterView({ kind: 'home' }), 'home');
 });

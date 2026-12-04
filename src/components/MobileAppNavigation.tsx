@@ -1,4 +1,4 @@
-import { Archive, Ellipsis, Folder, House, Plus, Search, Settings, Trash2, LogOut, Pin, FileText } from 'lucide-react';
+import { Archive, CalendarCheck, Ellipsis, Folder, House, Plus, Search, Settings, Trash2, LogOut, Pin, FileText } from 'lucide-react';
 import type { ViewType } from '@/lib/navigation';
 
 export type MobileDestination = 'home' | 'search' | 'all' | 'folders' | 'more';
@@ -37,6 +37,7 @@ export function MobileMoreView({ onNavigate, onSignOut }: MobileMoreViewProps) {
     { label: 'Tất cả ghi chú', icon: FileText, action: () => onNavigate({ kind: 'all' }) },
     { label: 'Lưu trữ', icon: Archive, action: () => onNavigate({ kind: 'archived' }) },
     { label: 'Thùng rác', icon: Trash2, action: () => onNavigate({ kind: 'trash' }) },
+    { label: 'Thói quen', icon: CalendarCheck, action: () => onNavigate({ kind: 'habits' }) },
     { label: 'Cài đặt', icon: Settings, action: () => onNavigate({ kind: 'settings' }) },
   ];
   return <div className="tanooki-mobile-page">

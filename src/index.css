@@ -831,6 +831,7 @@
   .tanooki-habits-dashboard { width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: auto; background: var(--bg); color: var(--text); }
   .tanooki-habits-dashboard :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .tanooki-habits-content { width: 100%; max-width: 1700px; min-height: 100%; margin-inline: auto; padding: 28px 36px 36px; }
+  .tanooki-habit-mobile-brand { display: none; }
   .tanooki-habits-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 25px; }
   .tanooki-habits-title-copy { min-width: 0; }
   .tanooki-habits-title-line { display: flex; align-items: center; gap: 13px; }
@@ -977,12 +978,14 @@
   }
   @media (max-width: 767px) {
     .tanooki-habits-content { padding: calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom)); }
+    .tanooki-habit-mobile-brand { display: flex; min-height: 52px; align-items: center; gap: 10px; margin-bottom: 18px; color: var(--text); font-size: 24px; font-weight: 750; letter-spacing: -.03em; }
+    .tanooki-habit-mobile-brand .tanooki-mark { width: 48px; height: 48px; flex: none; }
     .tanooki-habits-header { align-items: flex-start; gap: 12px; margin-bottom: 19px; }
     .tanooki-habits-title-line { gap: 8px; }
     .tanooki-habits-title-line > svg { width: 24px; height: 24px; }
     .tanooki-habits-title-line h1 { font-size: 24px; }
     .tanooki-habits-title-copy > p { font-size: 12px; }
-    .tanooki-habit-primary-button { min-height: 39px; padding-inline: 11px; font-size: 12px; }
+    .tanooki-habit-primary-button { min-height: 44px; padding-inline: 11px; font-size: 12px; }
     .tanooki-habit-summary { gap: 9px; margin-bottom: 15px; }
     .tanooki-habit-summary-card { min-height: 72px; gap: 9px; padding: 10px; }
     .tanooki-habit-summary-icon { width: 32px; height: 32px; }
@@ -1000,8 +1003,20 @@
     .tanooki-habit-today-copy > span { font-size: 10px; }
     .tanooki-habit-streak { gap: 3px; font-size: 10px; }
     .tanooki-habit-emoji { width: 28px; font-size: 21px; }
-    .tanooki-habit-week-row { grid-template-columns: minmax(32px, .8fr) repeat(7, minmax(25px, 1fr)); }
-    .tanooki-habit-week-cell { width: 25px; height: 25px; }
+    .tanooki-habit-week-row { grid-template-columns: 24px repeat(7, minmax(0, 1fr)); }
+    .tanooki-habit-week-cell { width: 100%; height: 44px; }
+    .tanooki-habit-week-nav > button { width: 44px; height: 44px; }
+    button.tanooki-habit-week-cell.is-scheduled { position: relative; width: 100%; height: 44px; background: transparent; }
+    button.tanooki-habit-week-cell.is-scheduled::before { position: absolute; width: 23px; height: 23px; border-radius: 50%; background: #56B969; content: ''; }
+    button.tanooki-habit-week-cell.is-scheduled.is-complete::before { background: #278C3B; }
+    button.tanooki-habit-week-cell.is-scheduled.is-today { box-shadow: none; }
+    button.tanooki-habit-week-cell.is-scheduled.is-today::before { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent); }
+    button.tanooki-habit-week-cell.is-scheduled > svg { z-index: 1; width: 13px; height: 13px; }
+    .tanooki-habit-check { width: 44px; height: 44px; border-radius: 10px; }
+    .tanooki-habit-menu-trigger { width: 44px; height: 44px; }
+    .tanooki-habit-action-menu > button { min-height: 44px; }
+    .tanooki-habit-weekday-field button { min-height: 44px; }
+    .tanooki-habit-dialog > header > button { width: 44px; height: 44px; }
     .tanooki-habit-list-row { gap: 6px; }
     .tanooki-habit-list-name > strong { font-size: 11px; }
     .tanooki-habit-list-name > span { font-size: 9px; }
