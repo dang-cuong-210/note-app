@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Archive, ArchiveRestore, ChevronRight, Copy, Edit3, FileText, Folder, Pin, PinOff, Plus, Search, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, CalendarCheck, ChevronRight, Copy, Edit3, FileText, Folder, Pin, PinOff, Plus, Search, Trash2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Folder as FolderRecord, Note } from '@/types';
 import type { ViewType } from '@/lib/navigation';
@@ -90,6 +90,10 @@ export function MobileHome({ notes, folders, searchQuery, onSearchChange, onSear
           <ChevronRight size={23} aria-hidden="true" />
         </button>
 
+        <div className="tanooki-mobile-home-grouped-card tanooki-mobile-home-habit-entry">
+          <HomeViewRow icon={CalendarCheck} label="Thói quen" iconClass="is-habits" onClick={() => onOpenView({ kind: 'habits' })} />
+        </div>
+
         <section className="tanooki-mobile-home-section" aria-labelledby="tanooki-mobile-home-folders">
           <div className="tanooki-mobile-home-section-heading">
             <h1 id="tanooki-mobile-home-folders">Thư mục</h1>
@@ -138,10 +142,10 @@ function FolderRow({ folder, count, depth = 0, context, onClick }: { folder: Fol
   </button>;
 }
 
-function HomeViewRow({ icon: Icon, label, count, iconClass, onClick }: { icon: LucideIcon; label: string; count: number; iconClass: string; onClick: () => void }) {
+function HomeViewRow({ icon: Icon, label, count, iconClass, onClick }: { icon: LucideIcon; label: string; count?: number; iconClass: string; onClick: () => void }) {
   return <button type="button" className="tanooki-mobile-home-row" onClick={onClick}>
     <span className={`tanooki-mobile-home-view-icon ${iconClass}`}><Icon size={23} aria-hidden="true" /></span>
-    <strong>{label}</strong><span className="tanooki-mobile-home-count">{count}</span><ChevronRight size={23} aria-hidden="true" />
+    <strong>{label}</strong>{count !== undefined && <span className="tanooki-mobile-home-count">{count}</span>}<ChevronRight size={23} aria-hidden="true" />
   </button>;
 }
 

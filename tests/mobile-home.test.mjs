@@ -16,6 +16,8 @@ test('new mobile Home renders the branded search and folder landing structure', 
   assert.match(home, /<TanookiMark\s*\/>/);
   assert.match(home, /Tìm kiếm ghi chú, thư mục\.\.\./);
   assert.match(home, /Tất cả ghi chú/);
+  assert.match(home, /label="Thói quen"[^\n]*onClick=\{\(\) => onOpenView\(\{ kind: 'habits' \}\)\}/);
+  assert.match(home, /icon=\{CalendarCheck\}/);
   assert.match(home, /id="tanooki-mobile-home-folders">Thư mục/);
   assert.match(home, /Lưu trữ/);
   assert.match(home, /Đã xóa gần đây/);

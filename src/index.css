@@ -1080,6 +1080,8 @@ input[data-global-search]:focus-visible {
   .tanooki-mobile-home-row strong { font-size: 16px; font-weight: 500; }
   .tanooki-mobile-home-view-icon { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 12px; background: #F2E8DC; color: var(--tanooki-brown); }
   .tanooki-mobile-home-view-icon.is-trash { background: var(--danger-light); color: var(--danger); }
+  .tanooki-mobile-home-view-icon.is-habits { background: var(--danger-light); color: var(--accent); }
+  .tanooki-mobile-home-habit-entry { margin-top: 12px; }
   .tanooki-mobile-home-archive-group { margin-top: 14px; }
   .tanooki-mobile-home-empty-folders { border: 1px dashed var(--border); border-radius: 16px; padding: 16px; color: var(--text-tertiary); font-size: 14px; }
   .tanooki-mobile-home-search-results { padding-top: 4px; }
