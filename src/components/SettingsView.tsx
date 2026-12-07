@@ -16,6 +16,7 @@ import { exportData, parseImport } from '@/lib/utils';
 import { summarizeJsonImport } from '@/lib/jsonBackup.js';
 import type { JsonBackup } from '@/lib/jsonBackup.js';
 import { useToast } from '@/contexts/ToastContext';
+import { HabitPushDeviceSettings } from '@/components/HabitPushDeviceSettings';
 
 interface SettingsViewProps {
   settings: Settings;
@@ -25,6 +26,7 @@ interface SettingsViewProps {
   onImport: (data: JsonBackup) => Promise<{ notesAdded: number; notesUpdated: number; foldersAdded: number; foldersUpdated: number; failed: number }>;
   onBack: () => void;
   userEmail: string | null;
+  userId: string;
   online: boolean;
   syncing: boolean;
   syncConflicts: number;
@@ -40,6 +42,7 @@ export function SettingsView({
   onImport,
   onBack,
   userEmail,
+  userId,
   online,
   syncing,
   syncConflicts,
@@ -177,6 +180,10 @@ export function SettingsView({
               </button>
               <p className="text-xs leading-relaxed" style={{ color: 'var(--text-tertiary)' }}>Chức năng này chỉ gửi các thay đổi ghi chú và thư mục đang chờ; không làm mới toàn bộ dữ liệu. Habit Tracker đồng bộ trực tiếp khi có mạng.</p>
             </div>
+          </Section>
+
+          <Section title="Thông báo nhắc thói quen">
+            <HabitPushDeviceSettings userId={userId} />
           </Section>
 
           {/* Appearance */}
