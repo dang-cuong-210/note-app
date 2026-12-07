@@ -47,22 +47,27 @@ export async function getPushDeviceStatus(): Promise<{ subscribed: boolean; perm
   return { subscribed: !!data, permission: Notification.permission };
 }
 
-/** Must be called directly from a click handler; iOS requires a user gesture. */
-export async function enablePushOnDevice(): Promise<void> {
-  if (pushSupport() !== 'supported') throw new Error('Mở Tanooki từ biểu tượng trên Màn hình chính để nhận thông báo.');
-  const permission = Notification.permission === 'default'
-    ? await Notification.requestPermission()
-    : Notification.permission;
-  if (permission !== 'granted') throw new Error('Chưa được cấp quyền thông báo. Kiểm tra Cài đặt iPhone → Thông báo → Tanooki.');
-
+/** Load config while Settings opens, before the iOS permission button is clicked. */
+export async function getVapidPublicKey(): Promise<string> {
   const { data, error } = await supabase.functions.invoke('habit-push-config', { method: 'POST' });
   if (error || !data || typeof data.publicKey !== 'string') {
     throw new Error('Máy chủ Web Push chưa sẵn sàng. Cần cấu hình Supabase trước khi bật.');
   }
+  return data.publicKey;
+}
+
+/** Must be called directly from a click handler; iOS requires a user gesture. */
+export async function enablePushOnDevice(publicKey: string): Promise<void> {
+  if (pushSupport() !== 'supported') throw new Error('Mở Tanooki từ biểu tượng trên Màn hình chính để nhận thông báo.');
+  if (!/^[A-Za-z0-9_-]{80,100}$/.test(publicKey)) throw new Error('VAPID public key không hợp lệ.');
+  const permission = Notification.permission === 'default'
+    ? await Notification.requestPermission()
+    : Notification.permission;
+  if (permission !== 'granted') throw new Error('Chưa được cấp quyền thông báo. Kiểm tra Cài đặt iPhone → Thông báo → Tanooki.');
   const registration = await getRegistration();
   const existing = await registration.pushManager.getSubscription();
   const subscription = existing ?? await registration.pushManager.subscribe({
-    userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(data.publicKey),
+    userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey),
   });
   const keys = subscription.toJSON().keys;
   if (!keys?.p256dh || !keys?.auth || !subscription.endpoint) {
