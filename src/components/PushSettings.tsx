@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Bell, BellOff, CheckCircle2, LoaderCircle, Smartphone } from 'lucide-react';
-import { disablePushOnDevice, enablePushOnDevice, getPushDeviceStatus, pushSupport } from '@/features/habits/push';
+import { disablePushOnDevice, enablePushOnDevice, getPushDeviceStatus, getVapidPublicKey, pushSupport } from '@/features/habits/push';
 
 export function PushSettings() {
   const [support] = useState(() => pushSupport());
   const [permission, setPermission] = useState<NotificationPermission>('default');
   const [enabled, setEnabled] = useState(false);
+  const [publicKey, setPublicKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(support === 'supported');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -13,10 +14,11 @@ export function PushSettings() {
   useEffect(() => {
     if (support !== 'supported') return;
     let active = true;
-    void getPushDeviceStatus().then((result) => {
+    void Promise.all([getPushDeviceStatus(), getVapidPublicKey()]).then(([result, key]) => {
       if (active) {
         setPermission(result.permission);
         setEnabled(result.subscribed);
+        setPublicKey(key);
       }
     }).catch((cause: unknown) => {
       if (active) setError(cause instanceof Error ? cause.message : 'Không thể tải trạng thái thông báo.');
@@ -25,11 +27,12 @@ export function PushSettings() {
   }, [support]);
 
   const turnOn = async () => {
+    if (!publicKey) return;
     setBusy(true);
     setError(null);
     try {
       // This reaches Notification.requestPermission before any async prerequisites.
-      await enablePushOnDevice();
+      await enablePushOnDevice(publicKey);
       setPermission('granted');
       setEnabled(true);
     } catch (cause) {
@@ -65,7 +68,7 @@ export function PushSettings() {
       {permission === 'denied' && <p className="tanooki-push-help">Quyền đã bị từ chối. Hãy mở Cài đặt iPhone → Thông báo → Tanooki để cho phép.</p>}
       <button type="button" className="tanooki-habit-secondary-button tanooki-push-action"
         onClick={() => { if (enabled) void turnOff(); else void turnOn(); }}
-        disabled={loading || busy || permission === 'denied'}>
+        disabled={loading || busy || permission === 'denied' || (!enabled && !publicKey)}>
         {busy ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> :
           enabled ? <BellOff size={18} aria-hidden="true" /> : <Bell size={18} aria-hidden="true" />}
         {enabled ? 'Tắt thông báo trên thiết bị này' : 'Bật thông báo trên thiết bị này'}
