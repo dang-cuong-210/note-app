@@ -31,7 +31,9 @@ export function urlBase64ToUint8Array(base64url: string): Uint8Array {
 
 async function getRegistration() {
   if (pushSupport() !== 'supported') throw new Error('Thiết bị chưa hỗ trợ Web Push. Cài Tanooki lên Màn hình chính.');
-  return navigator.serviceWorker.ready;
+  const registration = await navigator.serviceWorker.getRegistration('/');
+  if (!registration?.active) throw new Error('Service Worker chưa hoạt động. Hãy đóng và mở lại Tanooki.');
+  return registration;
 }
 
 export async function getPushDeviceStatus(): Promise<{ subscribed: boolean; permission: NotificationPermission }> {
@@ -96,9 +98,11 @@ export async function detachPushBeforeSignOut(): Promise<void> {
   } catch {
     // If offline, disconnect browser subscription so old-account pushes
     // cannot reach this device. Stale server entries expire on 404/410.
-    const registration = await navigator.serviceWorker.ready;
-    const subscription = await registration.pushManager.getSubscription();
-    await subscription?.unsubscribe();
+    try {
+      const registration = await navigator.serviceWorker.getRegistration('/');
+      const subscription = await registration?.pushManager.getSubscription();
+      await subscription?.unsubscribe();
+    } catch { /* A best-effort cleanup must not block signing out. */ }
   }
 }
 
