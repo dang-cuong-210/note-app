@@ -1,0 +1,121 @@
+import { supabase } from '@/lib/supabase';
+
+export interface HabitReminder {
+  habit_id: string;
+  user_id: string;
+  enabled: boolean;
+  remind_at: string;
+}
+export const DEFAULT_REMINDER_TIME = '20:00';
+export function isValidReminderTime(value: string): boolean {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+export function pushSupport(): 'supported' | 'install' | 'unsupported' {
+  if (typeof window === 'undefined' || !window.isSecureContext ||
+      !('serviceWorker' in navigator) || !('PushManager' in window) ||
+      !('Notification' in window)) return 'unsupported';
+  const isIphone = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  const isInstalled = window.matchMedia('(display-mode: standalone)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  if (isIphone && !isInstalled) return 'install';
+  return 'supported';
+}
+
+export function urlBase64ToUint8Array(base64url: string): Uint8Array {
+  const padding = '='.repeat((4 - base64url.length % 4) % 4);
+  const base64 = (base64url + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = window.atob(base64);
+  return Uint8Array.from(raw, (character) => character.charCodeAt(0));
+}
+
+async function getRegistration() {
+  if (pushSupport() !== 'supported') throw new Error('Thiết bị chưa hỗ trợ Web Push. Cài Tanooki lên Màn hình chính.');
+  return navigator.serviceWorker.ready;
+}
+
+export async function getPushDeviceStatus(): Promise<{ subscribed: boolean; permission: NotificationPermission }> {
+  if (pushSupport() !== 'supported') return { subscribed: false, permission: 'default' };
+  const registration = await getRegistration();
+  const subscription = await registration.pushManager.getSubscription();
+  if (!subscription) return { subscribed: false, permission: Notification.permission };
+  const { data, error } = await supabase.from('habit_push_subscriptions').select('id')
+    .eq('endpoint', subscription.endpoint).maybeSingle();
+  if (error) throw error;
+  return { subscribed: !!data, permission: Notification.permission };
+}
+
+/** Must be called directly from a click handler; iOS requires a user gesture. */
+export async function enablePushOnDevice(): Promise<void> {
+  if (pushSupport() !== 'supported') throw new Error('Mở Tanooki từ biểu tượng trên Màn hình chính để nhận thông báo.');
+  const permission = Notification.permission === 'default'
+    ? await Notification.requestPermission()
+    : Notification.permission;
+  if (permission !== 'granted') throw new Error('Chưa được cấp quyền thông báo. Kiểm tra Cài đặt iPhone → Thông báo → Tanooki.');
+
+  const { data, error } = await supabase.functions.invoke('habit-push-config', { method: 'POST' });
+  if (error || !data || typeof data.publicKey !== 'string') {
+    throw new Error('Máy chủ Web Push chưa sẵn sàng. Cần cấu hình Supabase trước khi bật.');
+  }
+  const registration = await getRegistration();
+  const existing = await registration.pushManager.getSubscription();
+  const subscription = existing ?? await registration.pushManager.subscribe({
+    userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(data.publicKey),
+  });
+  const keys = subscription.toJSON().keys;
+  if (!keys?.p256dh || !keys?.auth || !subscription.endpoint) {
+    if (!existing) await subscription.unsubscribe();
+    throw new Error('Trình duyệt không cung cấp đủ thông tin đăng ký Web Push.');
+  }
+  const { error: saveError } = await supabase.rpc('register_habit_push_subscription', {
+    p_endpoint: subscription.endpoint, p_p256dh: keys.p256dh, p_auth_key: keys.auth,
+  });
+  if (saveError) {
+    if (!existing) await subscription.unsubscribe();
+    throw saveError;
+  }
+}
+
+export async function disablePushOnDevice(): Promise<void> {
+  const registration = await getRegistration();
+  const subscription = await registration.pushManager.getSubscription();
+  if (!subscription) return;
+  // Remove the server subscription first. Otherwise, keep the local subscription
+  // so the user can retry without leaving an unmanageable live endpoint.
+  const { error } = await supabase.from('habit_push_subscriptions')
+    .delete().eq('endpoint', subscription.endpoint);
+  if (error) throw error;
+  await subscription.unsubscribe();
+}
+
+/** Avoid orphaned notifications after signing out of a shared device. */
+export async function detachPushBeforeSignOut(): Promise<void> {
+  if (pushSupport() !== 'supported') return;
+  try {
+    await disablePushOnDevice();
+  } catch {
+    // If offline, disconnect browser subscription so old-account pushes
+    // cannot reach this device. Stale server entries expire on 404/410.
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+    await subscription?.unsubscribe();
+  }
+}
+
+export async function loadHabitReminder(habitId: string): Promise<HabitReminder | null> {
+  const { data, error } = await supabase.from('habit_reminders')
+    .select('habit_id, user_id, enabled, remind_at').eq('habit_id', habitId).maybeSingle();
+  if (error) throw error;
+  return data as HabitReminder | null;
+}
+
+export async function saveHabitReminder(
+  habitId: string, userId: string, enabled: boolean, time: string,
+): Promise<void> {
+  if (!isValidReminderTime(time)) throw new Error('Giờ nhắc phải có dạng HH:MM.');
+  const { error } = await supabase.from('habit_reminders').upsert({
+    habit_id: habitId, user_id: userId, enabled,
+    remind_at: time + ':00', updated_at: new Date().toISOString(),
+  }, { onConflict: 'habit_id' });
+  if (error) throw error;
+}
