@@ -1850,3 +1850,43 @@ input[data-global-search]:focus-visible {
     .tanooki-stat-comparison-row > svg { width: 15px; }
   }
 }
+
+
+/* Habit reminders: opt-in per-device push and per-habit local-time controls. */
+@layer components {
+  .tanooki-push-device-card,
+  .tanooki-habit-reminder-card { min-width: 0; }
+  .tanooki-push-device-card { display: grid; gap: 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--bg); padding: 16px; }
+  .tanooki-push-device-top { display: flex; align-items: center; gap: 12px; }
+  .tanooki-push-device-top > svg { flex: none; color: var(--accent); }
+  .tanooki-push-device-top > div { display: grid; min-width: 0; gap: 4px; }
+  .tanooki-push-device-top strong { color: var(--text); font-size: 14px; }
+  .tanooki-push-device-top span { color: var(--text-secondary); font-size: 12px; }
+  .tanooki-push-device-card > p { margin: 0; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
+  .tanooki-push-device-card > .tanooki-push-help { color: var(--accent); }
+  .tanooki-push-device-card > .tanooki-push-error, .tanooki-habit-reminder-card .tanooki-push-error { color: var(--danger); font-size: 12px; }
+  .tanooki-push-device-card > .tanooki-push-hint { color: var(--text-tertiary); font-size: 11px; }
+  .tanooki-push-device-button { display: flex; min-height: 44px; align-items: center; justify-content: center; gap: 9px; border: 1px solid var(--accent); border-radius: var(--radius-button); background: var(--accent-light); padding: 8px 12px; color: var(--accent); font-size: 13px; font-weight: 650; }
+  .tanooki-push-device-button:disabled { cursor: wait; opacity: .6; }
+  .tanooki-habit-reminder-card { display: grid; gap: 16px; margin-bottom: 18px; }
+  .tanooki-habit-reminder-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .tanooki-habit-reminder-heading h2 { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--text); font-size: 19px; font-weight: 700; }
+  .tanooki-habit-reminder-heading h2 svg { color: var(--accent); }
+  .tanooki-habit-reminder-heading p { margin: 5px 0 0; color: var(--text-secondary); font-size: 12px; }
+  .tanooki-habit-reminder-toggle { min-width: 88px; min-height: 44px; flex: none; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-secondary); padding: 0 9px; color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+  .tanooki-habit-reminder-toggle.is-active { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+  .tanooki-habit-reminder-toggle:disabled { cursor: not-allowed; opacity: .56; }
+  .tanooki-habit-reminder-time { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+  .tanooki-habit-reminder-time label { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 13px; font-weight: 600; }
+  .tanooki-habit-reminder-time label svg { color: var(--accent); }
+  .tanooki-habit-reminder-time input { min-height: 44px; max-width: 145px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); padding: 0 12px; color: var(--text); font-size: 14px; }
+  .tanooki-habit-reminder-time button { display: inline-flex; min-height: 44px; gap: 6px; }
+  .tanooki-habit-reminder-time button:disabled { cursor: not-allowed; opacity: .45; }
+  .tanooki-habit-reminder-hint { margin: 0; color: var(--text-tertiary); font-size: 12px; line-height: 1.5; }
+  .tanooki-habit-reminder-success { margin: 0; color: #3C9B53; font-size: 12px; }
+  @media (max-width: 767px) {
+    .tanooki-habit-reminder-heading h2 { font-size: 16px; }
+    .tanooki-habit-reminder-card { gap: 13px; }
+    .tanooki-habit-reminder-time { align-items: stretch; }
+  }
+}
