@@ -22,7 +22,7 @@ export function getPushSupport(): { supported: boolean; reason: string } {
   return { supported: true, reason: '' };
 }
 
-function decodeApplicationServerKey(encoded: string): Uint8Array<ArrayBuffer> {
+function decodeApplicationServerKey(encoded: string): Uint8Array {
   const normalized = encoded.replace(/-/g, '+').replace(/_/g, '/');
   const binary = atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '='));
   const bytes = new Uint8Array(new ArrayBuffer(binary.length));
