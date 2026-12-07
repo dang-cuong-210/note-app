@@ -16,6 +16,7 @@ import { exportData, parseImport } from '@/lib/utils';
 import { summarizeJsonImport } from '@/lib/jsonBackup.js';
 import type { JsonBackup } from '@/lib/jsonBackup.js';
 import { useToast } from '@/contexts/ToastContext';
+import { PushSettings } from '@/components/PushSettings';
 
 interface SettingsViewProps {
   settings: Settings;
@@ -177,6 +178,11 @@ export function SettingsView({
               </button>
               <p className="text-xs leading-relaxed" style={{ color: 'var(--text-tertiary)' }}>Chức năng này chỉ gửi các thay đổi ghi chú và thư mục đang chờ; không làm mới toàn bộ dữ liệu. Habit Tracker đồng bộ trực tiếp khi có mạng.</p>
             </div>
+          </Section>
+
+          {/* Habit notifications */}
+          <Section title="Thông báo thói quen">
+            <PushSettings />
           </Section>
 
           {/* Appearance */}

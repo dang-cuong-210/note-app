@@ -1,0 +1,16 @@
+name: Habit Web Push Edge checks
+on:
+  pull_request:
+    branches: [feat/tanooki-ui-v1]
+permissions:
+  contents: read
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno check supabase/functions/habit-push-config/index.ts
+      - run: deno check supabase/functions/habit-push-dispatch/index.ts

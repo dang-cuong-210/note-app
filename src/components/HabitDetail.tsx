@@ -4,6 +4,7 @@ import type { Habit, HabitDate, HabitLog, HabitSchedulePeriod } from '@/features
 import { HABIT_WEEKDAYS, dateInTimezone, getHabitMetrics } from '@/features/habits/dashboardModel.mjs';
 import { getHabitDetailStats, getHabitMonthGrid, shiftHabitMonth } from '@/features/habits/detailModel.mjs';
 import { TanookiMark } from '@/components/TanookiBrand';
+import { HabitReminderSettings } from '@/components/HabitReminderSettings';
 
 interface HabitDetailProps {
   habit: Habit;
@@ -75,6 +76,7 @@ export function HabitDetail({ habit, history, loading, saving, isOnline, error, 
         <div><CircleCheck size={19} aria-hidden="true" /><span>Tổng ngày hoàn thành</span><strong>{totalCompleted}</strong></div>
         <div><CalendarDays size={19} aria-hidden="true" /><span>Tỷ lệ từ khi bắt đầu</span><strong>{metrics.completionRate}%</strong></div>
       </div>
+      <HabitReminderSettings habit={habit} />
       <section className="tanooki-habit-panel tanooki-habit-heatmap" aria-labelledby="habit-heatmap-title">
         <div className="tanooki-habit-detail-calendar-heading">
           <div>

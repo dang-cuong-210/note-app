@@ -67,6 +67,16 @@ function AppContent() {
   const [focusSearchPending, setFocusSearchPending] = useState(false);
   const [toolsPanelOpen, setToolsPanelOpen] = useState(false);
   const { toast } = useToast();
+  useEffect(() => {
+    if (!user?.id) return;
+    const habitId = new URLSearchParams(window.location.search).get('habit');
+    if (habitId && /^[0-9a-f-]{36}$/i.test(habitId)) {
+      setView({ kind: 'habits' });
+      setMobileDestination('more');
+      setSelectedNoteId(null);
+    }
+  }, [user?.id]);
+
   const recentOpenedAt = useMemo(
     () => recentOpenState.accountId === user?.id ? recentOpenState.times : {},
     [recentOpenState.accountId, recentOpenState.times, user?.id]

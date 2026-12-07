@@ -1850,3 +1850,33 @@ input[data-global-search]:focus-visible {
     .tanooki-stat-comparison-row > svg { width: 15px; }
   }
 }
+
+
+/* Web Push opt-in and per-Habit reminder settings, mobile-first. */
+@layer components {
+  .tanooki-push-settings { display: grid; gap: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); padding: 15px; }
+  .tanooki-push-status { display: flex; align-items: flex-start; gap: 12px; }
+  .tanooki-push-status > svg { flex: none; color: var(--accent); }
+  .tanooki-push-status strong { color: var(--text); font-size: 14px; font-weight: 650; }
+  .tanooki-push-status p { margin: 5px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
+  .tanooki-push-help { display: flex; align-items: flex-start; gap: 10px; color: var(--text-secondary); font-size: 12px; line-height: 1.6; }
+  .tanooki-push-help > svg { flex: none; color: var(--accent); }
+  .tanooki-push-action { display: inline-flex; min-height: 44px; width: 100%; gap: 8px; color: var(--accent); font-weight: 600; }
+  .tanooki-push-action:disabled { opacity: .65; cursor: not-allowed; }
+  .tanooki-push-caption { margin: 4px 0 10px; color: var(--text-tertiary); font-size: 12px; line-height: 1.6; }
+  .tanooki-push-error, .tanooki-push-success { margin: 5px 0 0; font-size: 12px; line-height: 1.5; }
+  .tanooki-push-error { color: var(--danger); }
+  .tanooki-push-success { color: #398455; }
+  .tanooki-habit-reminder { margin-bottom: 18px; }
+  .tanooki-habit-reminder-controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 9px; }
+  .tanooki-habit-reminder-controls label { display: grid; min-width: 135px; flex: 1; gap: 6px; color: var(--text-secondary); font-size: 12px; }
+  .tanooki-habit-reminder-controls label > svg { display: none; }
+  .tanooki-habit-reminder-controls input { min-height: 44px; width: 100%; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); padding: 0 12px; color: var(--text); color-scheme: light dark; font-size: 16px; }
+  .tanooki-habit-reminder-controls button { min-height: 44px; }
+  .tanooki-habit-reminder-controls button:disabled { cursor: not-allowed; opacity: .6; }
+  @media (max-width: 767px) {
+    .tanooki-push-settings { padding: 13px; }
+    .tanooki-habit-reminder-controls label { flex-basis: 100%; }
+    .tanooki-habit-reminder-controls > button { flex: 1; }
+  }
+}

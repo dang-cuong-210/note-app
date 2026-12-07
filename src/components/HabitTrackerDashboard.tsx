@@ -57,11 +57,20 @@ export function HabitTrackerDashboard({ userId, onBackToHome }: HabitTrackerDash
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [weekOffset, setWeekOffset] = useState(0);
-  const [selectedHabitId, setSelectedHabitId] = useState<string | null>(null);
+  const [selectedHabitId, setSelectedHabitId] = useState<string | null>(() => new URLSearchParams(window.location.search).get('habit'));
   const [showStatistics, setShowStatistics] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Deep links from notificationclick are one-time selections.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('habit')) {
+      url.searchParams.delete('habit');
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    }
+  }, []);
 
   useEffect(() => {
     let current = true;

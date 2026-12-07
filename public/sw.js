@@ -1,4 +1,4 @@
-const CACHE_NAME = 'noted-v2';
+const CACHE_NAME = 'noted-v3-push';
 const ASSETS = [
   '/',
   '/index.html',
@@ -79,4 +79,46 @@ self.addEventListener('fetch', (event) => {
       })
     );
   }
+});
+
+
+// A background push MUST show a visible notification, including on iOS PWA.
+self.addEventListener('push', (event) => {
+  event.waitUntil((async () => {
+    let payload = {};
+    try { payload = event.data ? event.data.json() : {}; } catch { /* Fall back below. */ }
+    const rawPath = typeof payload.url === 'string' ? payload.url : '/';
+    const target = new URL(rawPath, self.location.origin);
+    // Only same-origin, app-root URLs are ever opened.
+    const safePath = target.origin === self.location.origin && target.pathname === '/'
+      ? target.pathname + target.search
+      : '/';
+    await self.registration.showNotification(
+      typeof payload.title === 'string' ? payload.title : 'Tanooki · Nhắc thói quen',
+      {
+        body: typeof payload.body === 'string' ? payload.body : 'Đến giờ kiểm tra thói quen hôm nay.',
+        icon: '/tanooki-icon-v2-192.png',
+        badge: '/tanooki-icon-v2-192.png',
+        tag: typeof payload.tag === 'string' ? payload.tag : 'tanooki-habit',
+        data: { url: safePath },
+      },
+    );
+  })());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const path = event.notification.data?.url || '/';
+    const url = new URL(path, self.location.origin);
+    const safeUrl = url.origin === self.location.origin && url.pathname === '/'
+      ? url.href : self.location.origin + '/';
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const existing = windows.find((client) => new URL(client.url).origin === self.location.origin);
+    if (existing) {
+      if ('navigate' in existing) await existing.navigate(safeUrl);
+      if ('focus' in existing) return existing.focus();
+    }
+    return self.clients.openWindow(safeUrl);
+  })());
 });

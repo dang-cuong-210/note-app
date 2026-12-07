@@ -35,7 +35,7 @@ test('canonical Tanooki icons resolve at browser, iOS and PWA sizes', async () =
   assert.deepEqual(iconDimensions(await readFile(new URL('../public/tanooki-icon-v2-16.png', import.meta.url))), [16, 16]);
   assert.deepEqual(iconDimensions(await readFile(new URL('../public/tanooki-icon-v2-32.png', import.meta.url))), [32, 32]);
   assert.deepEqual(iconDimensions(await readFile(new URL('../public/tanooki-apple-touch-icon-v2.png', import.meta.url))), [180, 180]);
-  assert.match(serviceWorker, /const CACHE_NAME = 'noted-v2'/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'noted-v3-push'/);
   for (const iconPath of [...expected.keys(), '/tanooki-apple-touch-icon-v2.png', '/tanooki-icon-v2-16.png', '/tanooki-icon-v2-32.png']) {
     assert.ok(serviceWorker.includes(`'${iconPath}'`), `service worker should precache ${iconPath}`);
     await access(new URL(`../public${iconPath}`, import.meta.url));
