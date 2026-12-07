@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { captureSettingsReturnContext, resolveSettingsReturnContext } from '../src/lib/settingsNavigation.js';
+import { shouldShowMobileBottomNav } from '../src/lib/mobileNavigation.js';
 
 const note = (id, flags = {}) => ({
   id,
@@ -102,4 +103,17 @@ test('Settings renders separate responsive Back controls wired to the same origi
   assert.match(desktop, /focus-visible:ring-2/);
   assert.match(desktop, /<span>Quay lại<\/span>/);
   assert.match(desktop, /aria-label="Quay lại"/);
+});
+
+
+test('Settings hides the shared mobile bottom navigation but keeps its Back button', async () => {
+  assert.equal(shouldShowMobileBottomNav(false, null, { kind: 'settings' }), false);
+  assert.equal(shouldShowMobileBottomNav(false, null, { kind: 'habits' }), false);
+  assert.equal(shouldShowMobileBottomNav(false, null, { kind: 'all' }), true);
+  const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../src/index.css', import.meta.url), 'utf8');
+  assert.match(app, /const showMobileBottomNav = !showHabits && !showSettings && shouldShowMobileBottomNav/);
+  assert.match(app, /onBack=\{handleBackFromSettings\}/);
+  assert.match(css, /\.tanooki-mobile-settings-wrap \{[^}]*padding-bottom: env\(safe-area-inset-bottom\)/);
+  assert.doesNotMatch(css, /\.tanooki-mobile-settings-wrap \{[^}]*72px/);
 });
