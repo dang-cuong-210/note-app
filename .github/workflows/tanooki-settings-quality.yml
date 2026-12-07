@@ -1,0 +1,23 @@
+name: Tanooki Settings quality gates
+on:
+  push:
+    branches: [feat/tanooki-settings-v1]
+  pull_request:
+    branches: [feat/tanooki-ui-v1]
+permissions:
+  contents: read
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - run: git diff --check

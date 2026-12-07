@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
   Sun,
   Moon,
@@ -6,6 +6,10 @@ import {
   Download,
   Upload,
   ArrowLeft,
+  CloudUpload,
+  LogOut,
+  ShieldCheck,
+  UserRound,
 } from 'lucide-react';
 import type { Settings, Note, Folder } from '@/types';
 import { exportData, parseImport } from '@/lib/utils';
@@ -20,6 +24,12 @@ interface SettingsViewProps {
   onUpdateSettings: (updates: Partial<Settings>) => void;
   onImport: (data: JsonBackup) => Promise<{ notesAdded: number; notesUpdated: number; foldersAdded: number; foldersUpdated: number; failed: number }>;
   onBack: () => void;
+  userEmail: string | null;
+  online: boolean;
+  syncing: boolean;
+  syncConflicts: number;
+  onSyncNow: () => Promise<void>;
+  onSignOut: () => Promise<void>;
 }
 
 export function SettingsView({
@@ -29,9 +39,37 @@ export function SettingsView({
   onUpdateSettings,
   onImport,
   onBack,
+  userEmail,
+  online,
+  syncing,
+  syncConflicts,
+  onSyncNow,
+  onSignOut,
 }: SettingsViewProps) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const [syncRequested, setSyncRequested] = useState(false);
   const { toast } = useToast();
+  const pendingNotes = notes.filter((note) => note.syncPending).length;
+
+  const handleSyncNow = async () => {
+    if (!online || syncRequested) return;
+    setSyncRequested(true);
+    try {
+      await onSyncNow();
+      toast('Đã thử gửi các thay đổi ghi chú đang chờ đồng bộ.');
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Không thể đồng bộ ghi chú lúc này.');
+    } finally {
+      setSyncRequested(false);
+    }
+  };
+
+  const handleSignOut = () => {
+    const warning = pendingNotes
+      ? `Có ${pendingNotes} ghi chú đang chờ đồng bộ. Đăng xuất có thể khiến thay đổi chưa xuất hiện trên thiết bị khác. Vẫn đăng xuất?`
+      : 'Đăng xuất khỏi Tanooki trên thiết bị này?';
+    if (window.confirm(warning)) void onSignOut();
+  };
 
   const handleExport = () => {
     const data = exportData(notes, folders, settings);
@@ -106,7 +144,41 @@ export function SettingsView({
 
       {/* Settings content */}
       <div className="flex-1 overflow-y-auto">
-        <div className="max-w-lg mx-auto px-6 py-6 sm:px-8 sm:py-8 space-y-8">
+        <div className="max-w-2xl mx-auto px-4 py-6 sm:px-8 sm:py-8 space-y-8">
+          {/* Account */}
+          <Section title="Tài khoản">
+            <div className="rounded-xl border px-4 py-3 space-y-3" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}>
+              <div className="flex items-start gap-3">
+                <UserRound size={20} aria-hidden="true" className="mt-0.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>Đang đăng nhập</p>
+                  <p className="mt-1 break-all text-sm" style={{ color: 'var(--text-secondary)' }}>{userEmail || 'Tài khoản Tanooki'}</p>
+                </div>
+              </div>
+              <button type="button" onClick={handleSignOut} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold hover-bg" style={{ borderColor: 'var(--border)', color: 'var(--danger)' }}>
+                <LogOut size={17} aria-hidden="true" /> Đăng xuất
+              </button>
+            </div>
+          </Section>
+
+          {/* Sync */}
+          <Section title="Kết nối và đồng bộ">
+            <div className="rounded-xl border px-4 py-3 space-y-3" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm font-medium" style={{ color: 'var(--text)' }}>Kết nối mạng</span>
+                <span role="status" className="text-sm font-semibold" style={{ color: online ? 'var(--success, #558B68)' : 'var(--danger)' }}>{online ? 'Đang trực tuyến' : 'Ngoại tuyến'}</span>
+              </div>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                {syncing ? 'Tanooki đang tải dữ liệu ghi chú.' : pendingNotes ? `Có ${pendingNotes} ghi chú đang chờ đồng bộ.` : 'Không phát hiện ghi chú đang chờ gửi trên thiết bị này.'}
+                {syncConflicts > 0 ? ` Có ${syncConflicts} xung đột cần xử lý.` : ''}
+              </p>
+              <button type="button" onClick={() => void handleSyncNow()} disabled={!online || syncRequested || syncing} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 hover-bg" style={{ borderColor: 'var(--border)', color: 'var(--accent)' }}>
+                <CloudUpload size={17} aria-hidden="true" /> {syncRequested ? 'Đang thử đồng bộ…' : 'Thử đồng bộ ghi chú ngay'}
+              </button>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-tertiary)' }}>Chức năng này chỉ gửi các thay đổi ghi chú và thư mục đang chờ; không làm mới toàn bộ dữ liệu. Habit Tracker đồng bộ trực tiếp khi có mạng.</p>
+            </div>
+          </Section>
+
           {/* Appearance */}
           <Section title="Giao diện">
             <Row label="Chủ đề">
@@ -121,8 +193,10 @@ export function SettingsView({
                 {(['sm', 'md', 'lg', 'xl'] as const).map((size) => (
                   <button
                     key={size}
+                    type="button"
+                    aria-pressed={settings.fontSize === size}
                     onClick={() => onUpdateSettings({ fontSize: size })}
-                    className={`px-3 py-1.5 rounded-md text-sm transition-all ${
+                    className={`min-h-11 px-3 py-1.5 rounded-md text-sm transition-all focus-visible:ring-2 ${
                       settings.fontSize === size ? 'bg-app text-app shadow-sm' : 'text-secondary'
                     }`}
                     style={
@@ -198,7 +272,7 @@ export function SettingsView({
               </div>
             </button>
             <p className="px-1 text-xs text-tertiary" style={{ color: 'var(--text-tertiary)' }}>
-              Không bao gồm tệp đính kèm, ảnh hoặc video. Nội dung có thể còn tham chiếu đến tệp chỉ có trên tài khoản.
+              Chỉ bao gồm ghi chú, thư mục và cài đặt thiết bị. Không bao gồm thói quen (Habit Tracker), tệp đính kèm, ảnh hoặc video. Đây không phải bản sao lưu đầy đủ tài khoản.
             </p>
             <input
               ref={fileRef}
@@ -210,6 +284,13 @@ export function SettingsView({
           </Section>
 
           {/* About */}
+          <Section title="Giới thiệu và quyền riêng tư">
+            <div className="flex items-start gap-3 rounded-xl border px-4 py-3" style={{ borderColor: 'var(--border)' }}>
+              <ShieldCheck size={20} aria-hidden="true" className="shrink-0" style={{ color: 'var(--accent)' }} />
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>Giao diện, cỡ chữ và thứ tự sắp xếp được lưu riêng trên thiết bị. Ghi chú và thói quen được lưu trên tài khoản qua Supabase khi có kết nối.</p>
+            </div>
+          </Section>
+
           <div className="text-center pt-4 pb-8">
             <p className="text-xs text-tertiary" style={{ color: 'var(--text-tertiary)' }}>
               Tanooki · {notes.length} ghi chú · {folders.length} thư mục
@@ -237,7 +318,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
       <span className="text-sm text-app" style={{ color: 'var(--text)' }}>{label}</span>
       {children}
     </div>
@@ -247,8 +328,10 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 function ThemeBtn({ icon, label, active, onClick }: { icon: React.ReactNode; label: string; active: boolean; onClick: () => void }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-all ${active ? 'bg-app text-app shadow-sm' : 'text-secondary'}`}
+      aria-pressed={active}
+      className={`flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-all focus-visible:ring-2 ${active ? 'bg-app text-app shadow-sm' : 'text-secondary'}`}
       style={active ? { backgroundColor: 'var(--bg)', color: 'var(--text)' } : { color: 'var(--text-secondary)' }}
     >
       {icon}

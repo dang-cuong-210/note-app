@@ -51,7 +51,7 @@ test('habit dashboard metrics honor recurrence, check-ins, streaks and completio
 
 test('desktop sidebar adds only the Thói quen CalendarCheck navigation entry', () => {
   assert.match(sidebar, /label: 'Thói quen', icon: CalendarCheck, view: \{ kind: 'habits' \}/);
-  assert.match(app, /<HabitTrackerDashboard userId=\{user\.id\} \/>/);
+  assert.match(app, /<HabitTrackerDashboard userId=\{user\.id\} onBackToHome=\{openMobileHome\} \/>/);
   assert.match(app, /view\.kind !== 'habits'/);
 });
 
