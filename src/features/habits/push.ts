@@ -4,7 +4,7 @@ export interface HabitReminder {
   habit_id: string;
   user_id: string;
   enabled: boolean;
-  remind_at: string;
+  remind_at: string; // view-model alias for the production reminder_time column
 }
 export const DEFAULT_REMINDER_TIME = '20:00';
 export function isValidReminderTime(value: string): boolean {
@@ -41,7 +41,7 @@ export async function getPushDeviceStatus(): Promise<{ subscribed: boolean; perm
   const registration = await getRegistration();
   const subscription = await registration.pushManager.getSubscription();
   if (!subscription) return { subscribed: false, permission: Notification.permission };
-  const { data, error } = await supabase.from('habit_push_subscriptions').select('id')
+  const { data, error } = await supabase.from('habit_push_subscriptions').select('endpoint')
     .eq('endpoint', subscription.endpoint).maybeSingle();
   if (error) throw error;
   return { subscribed: !!data, permission: Notification.permission };
@@ -49,11 +49,11 @@ export async function getPushDeviceStatus(): Promise<{ subscribed: boolean; perm
 
 /** Load config while Settings opens, before the iOS permission button is clicked. */
 export async function getVapidPublicKey(): Promise<string> {
-  const { data, error } = await supabase.functions.invoke('habit-push-config', { method: 'POST' });
-  if (error || !data || typeof data.publicKey !== 'string') {
-    throw new Error('Máy chủ Web Push chưa sẵn sàng. Cần cấu hình Supabase trước khi bật.');
+  const { data, error } = await supabase.rpc('get_habit_push_public_key');
+  if (error || typeof data !== 'string' || data.length < 80) {
+    throw new Error('Máy chủ Web Push chưa sẵn sàng. Kiểm tra cấu hình Supabase.');
   }
-  return data.publicKey;
+  return data;
 }
 
 /** Must be called directly from a click handler; iOS requires a user gesture. */
@@ -113,9 +113,9 @@ export async function detachPushBeforeSignOut(): Promise<void> {
 
 export async function loadHabitReminder(habitId: string): Promise<HabitReminder | null> {
   const { data, error } = await supabase.from('habit_reminders')
-    .select('habit_id, user_id, enabled, remind_at').eq('habit_id', habitId).maybeSingle();
+    .select('habit_id, user_id, enabled, reminder_time').eq('habit_id', habitId).maybeSingle();
   if (error) throw error;
-  return data as HabitReminder | null;
+  return data ? { habit_id: data.habit_id, user_id: data.user_id, enabled: data.enabled, remind_at: data.reminder_time } as HabitReminder : null;
 }
 
 export async function saveHabitReminder(
@@ -124,7 +124,7 @@ export async function saveHabitReminder(
   if (!isValidReminderTime(time)) throw new Error('Giờ nhắc phải có dạng HH:MM.');
   const { error } = await supabase.from('habit_reminders').upsert({
     habit_id: habitId, user_id: userId, enabled,
-    remind_at: time + ':00', updated_at: new Date().toISOString(),
+    reminder_time: time + ':00', updated_at: new Date().toISOString(),
   }, { onConflict: 'habit_id' });
   if (error) throw error;
 }

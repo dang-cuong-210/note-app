@@ -1,3 +1,4 @@
+-- ARCHIVED: do not run. Conflicts with the live Supabase schema and Cron already deployed.
 -- TANOOKI WEB PUSH: RUN ONLY AFTER (1) migrations are applied,
 -- (2) Edge Functions are deployed, (3) the matching Vault secrets exist.
 --

@@ -1,98 +1,130 @@
-import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
-import webPush from 'npm:web-push@3.6.7';
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { buildPushPayload } from "npm:@block65/webcrypto-web-push@2.0.0";
 
-type DuePush = {
-  delivery_id: string;
-  subscription_id: string;
-  endpoint: string;
-  p256dh: string;
-  auth_key: string;
-  habit_id: string;
-  habit_name: string;
-  local_date: string;
-};
+type Config = { cron_token: string; vapid_public_key: string | null; vapid_private_key: string | null };
+type Due = { habit_id: string; user_id: string; habit_name: string; local_date: string };
+type Subscription = { endpoint: string; p256dh: string; auth_key: string };
 
-const env = (key: string) => Deno.env.get(key)?.trim() || '';
-function sameSecret(a: string, b: string): boolean {
-  // Reject without leaking a timing comparison of matching prefix bytes.
+function base64url(bytes: Uint8Array): string {
+  let raw = "";
+  for (const byte of bytes) raw += String.fromCharCode(byte);
+  return btoa(raw).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+
+function safeEqual(a: string, b: string) {
   const x = new TextEncoder().encode(a);
   const y = new TextEncoder().encode(b);
   let diff = x.length ^ y.length;
-  const length = Math.max(x.length, y.length);
-  for (let i = 0; i < length; i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
-  return diff === 0 && x.length > 0;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return diff === 0;
 }
 
-Deno.serve(async (request) => {
-  const token = env('HABIT_PUSH_CRON_SECRET');
-  if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
-  if (!token || !sameSecret(request.headers.get('x-cron-secret') ?? '', token)) {
-    return new Response('Unauthorized', { status: 401 });
+function validPushEndpoint(endpoint: string) {
+  try {
+    const url = new URL(endpoint);
+    if (url.protocol !== "https:" || url.username || url.password || url.port) return false;
+    const host = url.hostname.toLowerCase();
+    // Never allow arbitrary/private hosts: endpoint strings come from user-controlled registration.
+    return host === "web.push.apple.com"
+      || host.endsWith(".push.apple.com")
+      || host === "fcm.googleapis.com"
+      || host === "updates.push.services.mozilla.com"
+      || host === "push.services.mozilla.com"
+      || host.endsWith(".notify.windows.com");
+  } catch {
+    return false;
   }
-  const url = env('SUPABASE_URL');
-  const key = env('SUPABASE_SERVICE_ROLE_KEY');
-  const publicKey = env('VAPID_PUBLIC_KEY');
-  const privateKey = env('VAPID_PRIVATE_KEY');
-  const subject = env('VAPID_SUBJECT');
-  if (!url || !key || !publicKey || !privateKey || !subject) {
-    return Response.json({ error: 'Missing server-only Push configuration.' }, { status: 503 });
-  }
+}
 
-  webPush.setVapidDetails(subject, publicKey, privateKey);
+Deno.serve(async (req: Request) => {
+  if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) return new Response("Server not configured", { status: 503 });
+
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data, error } = await db.rpc('claim_due_habit_push', {});
-  if (error) {
-    console.error('Habit push claim failed:', error.code ?? error.message);
-    return Response.json({ error: 'Failed to claim due reminders.' }, { status: 500 });
-  }
-  const deliveries = (data ?? []) as DuePush[];
-  let sent = 0;
-  let skipped = 0;
-  let failed = 0;
+  const { data: settings, error: settingsError } = await db.from("habit_push_server_config")
+    .select("cron_token,vapid_public_key,vapid_private_key").eq("id", 1).single();
+  if (settingsError || !settings) return new Response("Server not configured", { status: 503 });
+  const token = req.headers.get("x-habit-cron-token") ?? "";
+  if (!token || !safeEqual(token, (settings as Config).cron_token)) return new Response("Unauthorized", { status: 401 });
 
-  // Bound concurrency to keep Edge Function execution predictable.
-  for (let start = 0; start < deliveries.length; start += 12) {
-    await Promise.all(deliveries.slice(start, start + 12).map(async (item) => {
-      let status: 'sent' | 'skipped' | 'failed' = 'failed';
-      let message: string | null = null;
-      try {
-        // Recheck immediately to reduce the race with a user check-in after claim.
-        const { data: checkin, error: checkError } = await db.from('habit_logs')
-          .select('id').eq('habit_id', item.habit_id)
-          .eq('checkin_date', item.local_date).maybeSingle();
-        if (checkError) throw checkError;
-        if (checkin) {
-          status = 'skipped';
-          skipped += 1;
-        } else {
-          await webPush.sendNotification(
-            { endpoint: item.endpoint, keys: { p256dh: item.p256dh, auth: item.auth_key } },
-            JSON.stringify({
-              title: '⏰ Tanooki · Nhắc thói quen',
-              body: 'Đã đến giờ ' + item.habit_name + '. Bạn đã hoàn thành hôm nay chưa?',
-              url: '/?habit=' + encodeURIComponent(item.habit_id),
-              tag: 'tanooki-habit-' + item.habit_id + '-' + item.local_date,
-            }),
-            { TTL: 1800, urgency: 'normal' },
-          );
-          status = 'sent';
-          sent += 1;
+  let publicKey = (settings as Config).vapid_public_key;
+  let privateKey = (settings as Config).vapid_private_key;
+  if (!publicKey || !privateKey) {
+    // Bootstrap once on server; neither the private key nor the cron secret reaches the browser.
+    const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const publicBytes = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
+    const privateJwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
+    if (!privateJwk.d) return new Response("Key creation failed", { status: 500 });
+    const candidatePublic = base64url(publicBytes);
+    const candidatePrivate = privateJwk.d;
+    const { error: writeError } = await db.from("habit_push_server_config")
+      .update({ vapid_public_key: candidatePublic, vapid_private_key: candidatePrivate })
+      .eq("id", 1).is("vapid_private_key", null);
+    if (writeError) return new Response("Key creation failed", { status: 500 });
+    const refreshed = await db.from("habit_push_server_config")
+      .select("vapid_public_key,vapid_private_key").eq("id", 1).single();
+    publicKey = refreshed.data?.vapid_public_key;
+    privateKey = refreshed.data?.vapid_private_key;
+    if (!publicKey || !privateKey) return new Response("Key creation failed", { status: 500 });
+  }
+
+  const { data: due, error: claimError } = await db.rpc("claim_due_habit_push_reminders");
+  if (claimError) {
+    console.error("Reminder claim failed", claimError.message);
+    return new Response("Unable to claim reminders", { status: 500 });
+  }
+  let sent = 0, failed = 0, stale = 0;
+  for (const item of (due ?? []) as Due[]) {
+    const { data: subscriptions, error: subError } = await db.from("habit_push_subscriptions")
+      .select("endpoint,p256dh,auth_key").eq("user_id", item.user_id).limit(20);
+    let accepted = 0;
+    if (!subError && subscriptions) {
+      for (const sub of subscriptions as Subscription[]) {
+        if (!validPushEndpoint(sub.endpoint)) {
+          failed++;
+          continue;
         }
-      } catch (cause) {
-        const err = cause as { statusCode?: number; message?: string };
-        message = 'Push send failed: ' + String(err.statusCode ?? 'unknown');
-        failed += 1;
-        // Invalid and expired subscriptions are removed, preventing futile retries.
-        if (err.statusCode === 404 || err.statusCode === 410) {
-          await db.from('habit_push_subscriptions').delete().eq('id', item.subscription_id);
+        const payload = JSON.stringify({
+          title: "Tanooki · Nhắc thói quen",
+          body: "Đến giờ " + item.habit_name + ". Đánh dấu hoàn thành hôm nay nhé.",
+          url: "/?habitReminder=1&habitId=" + encodeURIComponent(item.habit_id),
+          tag: "habit-" + item.habit_id + "-" + item.local_date,
+        });
+        try {
+          const reqInit = await buildPushPayload(
+            { data: payload, options: { ttl: 3600 } },
+            { endpoint: sub.endpoint, expirationTime: null, keys: { p256dh: sub.p256dh, auth: sub.auth_key } },
+            { subject: "https://tanooki-note.vercel.app", publicKey, privateKey },
+          );
+          const response = await fetch(sub.endpoint, { ...reqInit, signal: AbortSignal.timeout(10000) });
+          if (response.ok) {
+            accepted++;
+          } else if (response.status === 404 || response.status === 410) {
+            await db.from("habit_push_subscriptions").delete().eq("endpoint", sub.endpoint).eq("user_id", item.user_id);
+            stale++;
+          } else {
+            failed++;
+            console.warn("Push endpoint rejected", response.status);
+          }
+        } catch {
+          failed++;
+          console.warn("Push delivery failed");
         }
       }
-      const { error: updateError } = await db.from('habit_push_deliveries').update({
-        status, completed_at: new Date().toISOString(), last_error: message,
-      }).eq('id', item.delivery_id);
-      if (updateError) console.error('Habit push status update failed:', updateError.code ?? updateError.message);
-    }));
+    } else {
+      failed++;
+    }
+    const status = accepted > 0 ? "sent" : "failed";
+    await db.from("habit_push_deliveries").update({
+      status,
+      sent_at: accepted > 0 ? new Date().toISOString() : null,
+    }).eq("habit_id", item.habit_id).eq("local_date", item.local_date).eq("status", "claimed");
+    sent += accepted;
   }
-
-  return Response.json({ claimed: deliveries.length, sent, skipped, failed });
+  return new Response(JSON.stringify({ claimed: (due ?? []).length, sent, failed, stale }), {
+    headers: { "content-type": "application/json" },
+  });
 });

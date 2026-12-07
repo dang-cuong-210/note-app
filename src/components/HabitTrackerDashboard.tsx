@@ -15,6 +15,7 @@ import { HabitStatistics } from '@/components/HabitStatistics';
 interface HabitTrackerDashboardProps {
   userId: string;
   onBackToHome: () => void;
+  initialHabitId?: string | null;
 }
 
 interface HabitHistory {
@@ -51,13 +52,13 @@ function daysBetween(from: HabitDate, through: HabitDate) {
   return dates;
 }
 
-export function HabitTrackerDashboard({ userId, onBackToHome }: HabitTrackerDashboardProps) {
+export function HabitTrackerDashboard({ userId, onBackToHome, initialHabitId }: HabitTrackerDashboardProps) {
   const habitState = useHabits(userId);
   const [history, setHistory] = useState<Record<string, HabitHistory>>({});
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [weekOffset, setWeekOffset] = useState(0);
-  const [selectedHabitId, setSelectedHabitId] = useState<string | null>(() => new URLSearchParams(window.location.search).get('habit'));
+  const [selectedHabitId, setSelectedHabitId] = useState<string | null>(initialHabitId ?? null);
   const [showStatistics, setShowStatistics] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);

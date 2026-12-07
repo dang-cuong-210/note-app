@@ -9,6 +9,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { DesktopSidebar } from '@/components/DesktopSidebar';
 import { TanookiDashboard } from '@/components/TanookiDashboard';
 import { HabitTrackerDashboard } from '@/components/HabitTrackerDashboard';
+import { getPushReminderIntent } from '@/features/habits/pushNavigation.js';
 import { NoteList } from '@/components/NoteList';
 import { NoteEditor } from '@/components/NoteEditor';
 import { DesktopEditorToolsPanel } from '@/components/DesktopEditorToolsPanel';
@@ -50,6 +51,7 @@ function AppContent() {
   const trashCleanupAccountRef = useRef<string | null>(null);
   const [isDesktop, setIsDesktop] = useState(() => window.innerWidth >= 1024);
   const [view, setView] = useState<ViewType>(() => getInitialView());
+  const [pushHabitId, setPushHabitId] = useState<string | null>(null);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const ephemeralDraftIds = useRef(new Set<string>());
   const meaningfulDraftIds = useRef(new Set<string>());
@@ -69,13 +71,23 @@ function AppContent() {
   const { toast } = useToast();
   useEffect(() => {
     if (!user?.id) return;
-    const habitId = new URLSearchParams(window.location.search).get('habit');
-    if (habitId && /^[0-9a-f-]{36}$/i.test(habitId)) {
-      setView({ kind: 'habits' });
-      setMobileDestination('more');
-      setSelectedNoteId(null);
-    }
+    const intent = getPushReminderIntent(window.location.search);
+    if (!intent) return;
+    setPushHabitId(intent.habitId);
+    setView({ kind: 'habits' });
+    setMobileDestination('more');
+    setSelectedNoteId(null);
+    const params = new URLSearchParams(window.location.search);
+    params.delete('habit');
+    params.delete('habitId');
+    params.delete('habitReminder');
+    window.history.replaceState(null, '', window.location.pathname +
+      (params.toString() ? '?' + params.toString() : '') + window.location.hash);
   }, [user?.id]);
+
+  useEffect(() => {
+    if (view.kind !== 'habits' && pushHabitId) setPushHabitId(null);
+  }, [view.kind, pushHabitId]);
 
   const recentOpenedAt = useMemo(
     () => recentOpenState.accountId === user?.id ? recentOpenState.times : {},
@@ -646,7 +658,7 @@ function AppContent() {
         )}
 
         {showHabits ? (
-          <HabitTrackerDashboard userId={user.id} onBackToHome={openMobileHome} />
+          <HabitTrackerDashboard userId={user.id} onBackToHome={openMobileHome} initialHabitId={pushHabitId} />
         ) : showHome ? (
           <TanookiDashboard
             notes={data.notes}
