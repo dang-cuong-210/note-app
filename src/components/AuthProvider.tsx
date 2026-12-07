@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { detachPushBeforeSignOut } from '@/features/habits/push';
 import { AuthContext, type AuthContextValue } from '@/contexts/AuthContext';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -37,6 +38,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    await detachPushBeforeSignOut();
     await supabase.auth.signOut();
   }, []);
 
