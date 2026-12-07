@@ -193,8 +193,10 @@ export function SettingsView({
                 {(['sm', 'md', 'lg', 'xl'] as const).map((size) => (
                   <button
                     key={size}
+                    type="button"
+                    aria-pressed={settings.fontSize === size}
                     onClick={() => onUpdateSettings({ fontSize: size })}
-                    className={`px-3 py-1.5 rounded-md text-sm transition-all ${
+                    className={`min-h-11 px-3 py-1.5 rounded-md text-sm transition-all focus-visible:ring-2 ${
                       settings.fontSize === size ? 'bg-app text-app shadow-sm' : 'text-secondary'
                     }`}
                     style={
@@ -316,7 +318,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
       <span className="text-sm text-app" style={{ color: 'var(--text)' }}>{label}</span>
       {children}
     </div>
@@ -329,7 +331,7 @@ function ThemeBtn({ icon, label, active, onClick }: { icon: React.ReactNode; lab
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-all ${active ? 'bg-app text-app shadow-sm' : 'text-secondary'}`}
+      className={`flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-all focus-visible:ring-2 ${active ? 'bg-app text-app shadow-sm' : 'text-secondary'}`}
       style={active ? { backgroundColor: 'var(--bg)', color: 'var(--text)' } : { color: 'var(--text-secondary)' }}
     >
       {icon}
