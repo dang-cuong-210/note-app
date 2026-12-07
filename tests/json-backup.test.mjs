@@ -115,7 +115,7 @@ test('settings UI previews counts, warns about media, requires confirmation, and
   const view = await readFile(new URL('../src/components/SettingsView.tsx', import.meta.url), 'utf8');
   assert.match(view, /Xuất dữ liệu JSON/);
   assert.match(view, /Nhập dữ liệu JSON/);
-  assert.match(view, /Không bao gồm tệp đính kèm, ảnh hoặc video/);
+  assert.match(view, /Không bao gồm thói quen \(Habit Tracker\), tệp đính kèm, ảnh hoặc video/);
   assert.match(view, /Nhập dữ liệu này\?/);
   assert.match(view, /window\.confirm/);
   assert.match(view, /if \(!window\.confirm[\s\S]*?return/);
