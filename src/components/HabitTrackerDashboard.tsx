@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
-  Archive, CalendarCheck, CalendarDays, Check, ChevronLeft, ChevronRight,
+  Archive, BarChart3, CalendarCheck, CalendarDays, Check, ChevronLeft, ChevronRight,
   Circle, CircleCheck, Clock3, Flame, LoaderCircle, MoreHorizontal,
   Plus, Trophy, WifiOff, X,
 } from 'lucide-react';
@@ -10,6 +10,7 @@ import type { CreateHabitInput, Habit, HabitDate, HabitSchedulePeriod, UpdateHab
 import { HABIT_WEEKDAYS, addHabitDays, dateInTimezone, getHabitMetrics, getWeekHabitDate, isHabitDateScheduled, startOfHabitWeek } from '@/features/habits/dashboardModel.mjs';
 import { TanookiMark } from '@/components/TanookiBrand';
 import { HabitDetail } from '@/components/HabitDetail';
+import { HabitStatistics } from '@/components/HabitStatistics';
 
 interface HabitTrackerDashboardProps {
   userId: string;
@@ -57,6 +58,7 @@ export function HabitTrackerDashboard({ userId, onBackToHome }: HabitTrackerDash
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedHabitId, setSelectedHabitId] = useState<string | null>(null);
+  const [showStatistics, setShowStatistics] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -205,6 +207,22 @@ export function HabitTrackerDashboard({ userId, onBackToHome }: HabitTrackerDash
     </section>;
   }
 
+  if (showStatistics) {
+    return <section className="tanooki-habits-dashboard" aria-label="Thống kê Habit Tracker">
+      <HabitStatistics
+        habits={habitState.habits}
+        history={history}
+        loading={habitState.loading || historyLoading}
+        isOnline={habitState.isOnline}
+        error={historyError || habitState.error}
+        onRetry={retry}
+        onBack={() => setShowStatistics(false)}
+        onBackToHome={onBackToHome}
+        onOpenHabit={setSelectedHabitId}
+      />
+    </section>;
+  }
+
   return <section className="tanooki-habits-dashboard" aria-labelledby="habits-page-title">
     <div className="tanooki-habits-content">
       <button type="button" className="tanooki-habit-mobile-brand" onClick={onBackToHome} aria-label="Về trang chủ Tanooki"><TanookiMark /><span>Tanooki</span></button>
@@ -213,9 +231,12 @@ export function HabitTrackerDashboard({ userId, onBackToHome }: HabitTrackerDash
           <div className="tanooki-habits-title-line"><CalendarCheck size={30} aria-hidden="true" /><h1 id="habits-page-title">Thói quen</h1></div>
           <p>Xây dựng thói quen tốt, từng ngày một.</p>
         </div>
-        <button type="button" className="tanooki-habit-primary-button" onClick={openCreateForm}>
-          <Plus size={18} aria-hidden="true" /> Thói quen mới
-        </button>
+        <div className="tanooki-habits-header-actions">
+          <button type="button" className="tanooki-habit-secondary-button tanooki-habit-statistics-link" onClick={() => setShowStatistics(true)} aria-label="Mở thống kê thói quen"><BarChart3 size={18} aria-hidden="true" />Thống kê</button>
+          <button type="button" className="tanooki-habit-primary-button" onClick={openCreateForm}>
+            <Plus size={18} aria-hidden="true" /> Thói quen mới
+          </button>
+        </div>
       </header>
 
       {!habitState.isOnline && <div className="tanooki-habit-notice is-offline" role="status"><WifiOff size={17} />Đang ngoại tuyến. Habit Tracker cần kết nối mạng để đồng bộ.</div>}

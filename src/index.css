@@ -1780,3 +1780,73 @@ input[data-global-search]:focus-visible {
     .tanooki-habit-heatmap-day { min-height: 43px; border-radius: 9px; font-size: 12px; }
   }
 }
+
+
+/* Habit Tracker v1: separate statistics, weighted calendar rates, compact CSS charts. */
+@layer components {
+  .tanooki-habits-header-actions { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 9px; }
+  .tanooki-habit-statistics-link { gap: 8px; color: var(--accent); font-weight: 650; }
+  .tanooki-habit-statistics-link svg { flex: none; }
+  .tanooki-stat-content { max-width: 1280px; }
+  .tanooki-stat-page-heading { margin-bottom: 22px; }
+  .tanooki-stat-page-heading h1 { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--text); font-size: 29px; font-weight: 750; letter-spacing: -.025em; }
+  .tanooki-stat-page-heading h1 svg { color: var(--accent); }
+  .tanooki-stat-page-heading p { margin: 5px 0 0; color: var(--text-secondary); font-size: 14px; }
+  .tanooki-stat-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .tanooki-stat-card { display: flex; min-width: 0; min-height: 112px; flex-direction: column; justify-content: center; gap: 6px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--bg); padding: 15px; }
+  .tanooki-stat-card > span { color: var(--text-secondary); font-size: 12px; }
+  .tanooki-stat-card > strong { color: var(--text); font-size: 25px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .tanooki-stat-card > small { color: var(--text-tertiary); font-size: 11px; }
+  .tanooki-stat-trends { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; margin-bottom: 17px; }
+  .tanooki-stat-panel { min-width: 0; }
+  .tanooki-stat-section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px; margin-bottom: 16px; }
+  .tanooki-stat-section-heading h2 { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--text); font-size: 18px; font-weight: 700; }
+  .tanooki-stat-section-heading h2 > svg { color: var(--accent); }
+  .tanooki-stat-section-heading > span, .tanooki-stat-section-heading p { margin: 4px 0 0; color: var(--text-tertiary); font-size: 12px; }
+  .tanooki-stat-chart-wrap { max-width: 100%; overflow-x: auto; scrollbar-width: thin; }
+  .tanooki-stat-chart { display: grid; min-width: 100%; height: 215px; grid-template-columns: repeat(8, minmax(36px, 1fr)); align-items: end; gap: 6px; }
+  .tanooki-stat-chart-wrap.is-month .tanooki-stat-chart { grid-template-columns: repeat(6, minmax(40px, 1fr)); }
+  .tanooki-stat-chart-column { display: flex; min-width: 0; height: 100%; flex-direction: column; align-items: center; justify-content: flex-end; gap: 7px; }
+  .tanooki-stat-chart-value, .tanooki-stat-chart-label { color: var(--text-secondary); text-align: center; font-size: 11px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tanooki-stat-chart-track { position: relative; display: flex; width: min(100%, 38px); height: 155px; flex: none; flex-direction: column; justify-content: flex-end; overflow: hidden; border-radius: 9px 9px 4px 4px; background: color-mix(in srgb, var(--accent) 8%, var(--bg-secondary)); }
+  .tanooki-stat-chart-bar { display: block; width: 100%; border-radius: 8px 8px 2px 2px; background: var(--accent); }
+  .tanooki-stat-footnote { display: flex; align-items: flex-start; gap: 5px; margin: 15px 0 0; color: var(--text-tertiary); font-size: 11px; line-height: 1.5; }
+  .tanooki-stat-footnote svg { flex: none; }
+  .tanooki-stat-period-switch { display: inline-flex; align-items: center; gap: 3px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-secondary); padding: 3px; }
+  .tanooki-stat-period-switch > button { min-width: 65px; min-height: 39px; border-radius: 8px; padding: 0 10px; color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+  .tanooki-stat-period-switch > button.is-active { background: var(--accent); color: var(--on-accent); }
+  .tanooki-stat-comparison-list { display: grid; }
+  .tanooki-stat-comparison-row { display: flex; width: 100%; min-height: 75px; min-width: 0; align-items: center; gap: 13px; border-top: 1px solid var(--border); padding: 9px 0; color: var(--text); text-align: left; }
+  .tanooki-stat-comparison-row:hover { background: var(--bg-hover); }
+  .tanooki-stat-comparison-row > svg { flex: none; color: var(--text-tertiary); }
+  .tanooki-stat-habit-icon { display: grid; width: 42px; height: 42px; flex: none; place-items: center; border-radius: 11px; background: var(--bg-secondary); font-size: 24px; }
+  .tanooki-stat-habit-info { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; }
+  .tanooki-stat-habit-info strong { overflow: hidden; font-size: 14px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+  .tanooki-stat-habit-info small { color: var(--text-tertiary); font-size: 11px; }
+  .tanooki-stat-progress-track { display: block; width: 100%; max-width: 370px; height: 6px; overflow: hidden; border-radius: 99px; background: var(--bg-tertiary); }
+  .tanooki-stat-progress-track > span { display: block; height: 100%; border-radius: inherit; }
+  .tanooki-stat-rate { width: 54px; flex: none; text-align: right; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  @media (max-width: 1023px) {
+    .tanooki-stat-trends { grid-template-columns: minmax(0, 1fr); }
+    .tanooki-stat-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 767px) {
+    .tanooki-habits-header { flex-direction: column; align-items: stretch; }
+    .tanooki-habits-header-actions { width: 100%; justify-content: stretch; }
+    .tanooki-habits-header-actions > button { flex: 1; min-width: 0; }
+    .tanooki-stat-page-heading h1 { font-size: 24px; }
+    .tanooki-stat-page-heading p { font-size: 12px; }
+    .tanooki-stat-summary { gap: 9px; }
+    .tanooki-stat-card { min-height: 96px; padding: 11px; }
+    .tanooki-stat-card > strong { font-size: 20px; }
+    .tanooki-stat-card > span { font-size: 11px; }
+    .tanooki-stat-card > small { font-size: 10px; }
+    .tanooki-stat-chart { min-width: 350px; }
+    .tanooki-stat-chart-wrap.is-month .tanooki-stat-chart { min-width: 280px; }
+    .tanooki-stat-section-heading h2 { font-size: 15px; }
+    .tanooki-stat-comparison-row { gap: 8px; }
+    .tanooki-stat-habit-icon { width: 35px; height: 35px; font-size: 20px; }
+    .tanooki-stat-rate { width: 45px; font-size: 14px; }
+    .tanooki-stat-comparison-row > svg { width: 15px; }
+  }
+}
