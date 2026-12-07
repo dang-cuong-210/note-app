@@ -1,4 +1,4 @@
-const CACHE_NAME = 'noted-v2';
+const CACHE_NAME = 'noted-v3-push';
 const ASSETS = [
   '/',
   '/index.html',
@@ -79,4 +79,42 @@ self.addEventListener('fetch', (event) => {
       })
     );
   }
+});
+
+
+// Show server-sent habit reminders even when Tanooki is not open.
+self.addEventListener('push', (event) => {
+  let message = {};
+  try { message = event.data ? event.data.json() : {}; } catch { /* No valid payload. */ }
+  const title = typeof message.title === 'string' ? message.title : 'Tanooki · Nhắc thói quen';
+  const body = typeof message.body === 'string' ? message.body : 'Đến giờ check-in thói quen.';
+  const safePath = typeof message.url === 'string' && message.url.startsWith('/?habitReminder=1')
+    ? message.url : '/?habitReminder=1';
+  event.waitUntil(self.registration.showNotification(title, {
+    body,
+    icon: '/tanooki-icon-v2-192.png',
+    badge: '/tanooki-icon-v2-192.png',
+    tag: typeof message.tag === 'string' ? message.tag : 'tanooki-habit',
+    data: { url: safePath },
+  }));
+});
+
+// Navigate straight to the relevant Habit when a reminder is tapped.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const rawPath = event.notification.data?.url;
+    const path = typeof rawPath === 'string' && rawPath.startsWith('/?habitReminder=1')
+      ? rawPath : '/?habitReminder=1';
+    const target = new URL(path, self.location.origin);
+    if (target.origin !== self.location.origin) return;
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if (new URL(client.url).origin !== target.origin) continue;
+      const navigated = 'navigate' in client ? await client.navigate(target.href) : client;
+      if (navigated && 'focus' in navigated) await navigated.focus();
+      return;
+    }
+    await self.clients.openWindow(target.href);
+  })());
 });
