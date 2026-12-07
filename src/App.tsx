@@ -9,6 +9,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { DesktopSidebar } from '@/components/DesktopSidebar';
 import { TanookiDashboard } from '@/components/TanookiDashboard';
 import { HabitTrackerDashboard } from '@/components/HabitTrackerDashboard';
+import { getPushReminderIntent } from '@/features/habits/pushNavigation.js';
 import { NoteList } from '@/components/NoteList';
 import { NoteEditor } from '@/components/NoteEditor';
 import { DesktopEditorToolsPanel } from '@/components/DesktopEditorToolsPanel';
@@ -49,7 +50,16 @@ function AppContent() {
   notesRef.current = data.notes;
   const trashCleanupAccountRef = useRef<string | null>(null);
   const [isDesktop, setIsDesktop] = useState(() => window.innerWidth >= 1024);
-  const [view, setView] = useState<ViewType>(() => getInitialView());
+  const [view, setView] = useState<ViewType>(() => getPushReminderIntent(window.location.search) ? { kind: 'habits' } : getInitialView());
+  const [pushHabitId] = useState<string | null>(() => getPushReminderIntent(window.location.search)?.habitId ?? null);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('habitReminder') !== '1') return;
+    params.delete('habitReminder');
+    params.delete('habitId');
+    window.history.replaceState(null, '', window.location.pathname +
+      (params.toString() ? '?' + params.toString() : '') + window.location.hash);
+  }, []);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const ephemeralDraftIds = useRef(new Set<string>());
   const meaningfulDraftIds = useRef(new Set<string>());
@@ -636,7 +646,7 @@ function AppContent() {
         )}
 
         {showHabits ? (
-          <HabitTrackerDashboard userId={user.id} onBackToHome={openMobileHome} />
+          <HabitTrackerDashboard userId={user.id} onBackToHome={openMobileHome} initialHabitId={pushHabitId} />
         ) : showHome ? (
           <TanookiDashboard
             notes={data.notes}
