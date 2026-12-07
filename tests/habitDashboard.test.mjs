@@ -16,6 +16,7 @@ const [dashboard, sidebar, app] = await Promise.all([
   readFile(new URL('../src/App.tsx', import.meta.url), 'utf8'),
 ]);
 const mobileNavigation = await readFile(new URL('../src/components/MobileAppNavigation.tsx', import.meta.url), 'utf8');
+const styles = await readFile(new URL('../src/index.css', import.meta.url), 'utf8');
 
 test('dashboard calendar helpers use ISO weeks and timezone-local dates', () => {
   const instant = new Date('2026-11-04T16:30:00.000Z');
@@ -65,6 +66,11 @@ test('Habit Tracker reuses the shared dashboard and adds a mobile Tanooki brand 
   assert.match(dashboard, /tanooki-habit-mobile-brand.*TanookiMark.*Tanooki/s);
   assert.match(dashboard, /habitState\.checkIn\(habit\.id, date\)/);
   assert.match(dashboard, /habitState\.undoCheckIn\(habit\.id, date\)/);
+});
+
+test('Habit Tracker mobile content keeps only compact safe-area bottom padding while desktop spacing stays unchanged', () => {
+  assert.match(styles, /\.tanooki-habits-content \{[^}]*padding: 28px 36px 36px;/);
+  assert.match(styles, /@media \(max-width: 767px\) \{\s*\.tanooki-habits-content \{ padding: calc\(18px \+ env\(safe-area-inset-top\)\) 16px calc\(24px \+ env\(safe-area-inset-bottom\)\); \}/);
 });
 
 test('dashboard loads real Habit schedules/logs, toggles check-ins and disables future dates', () => {

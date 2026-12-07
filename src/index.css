@@ -977,7 +977,7 @@
     .tanooki-habit-quote { min-height: 150px; }
   }
   @media (max-width: 767px) {
-    .tanooki-habits-content { padding: calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom)); }
+    .tanooki-habits-content { padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
     .tanooki-habit-mobile-brand { display: flex; min-height: 52px; align-items: center; gap: 10px; margin-bottom: 18px; color: var(--text); font-size: 24px; font-weight: 750; letter-spacing: -.03em; }
     .tanooki-habit-mobile-brand .tanooki-mark { width: 48px; height: 48px; flex: none; }
     .tanooki-habits-header { align-items: flex-start; gap: 12px; margin-bottom: 19px; }
