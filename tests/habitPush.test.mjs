@@ -31,6 +31,9 @@ for (const file of [
   '20261207182620_habit_push_claim_fix.sql',
   '20261207183431_habit_push_endpoint_allowlist.sql',
 ]) await db.exec(await readFile(new URL('../supabase/migrations/' + file,import.meta.url),'utf8'));
+await db.exec('grant usage on schema public to authenticated,service_role;');
+await db.exec('grant select,insert,update,delete on public.habits,public.habit_schedule_periods,public.habit_logs,public.habit_reminders,public.habit_push_subscriptions to authenticated;');
+await db.exec('grant select,insert,update,delete on public.habit_push_deliveries to service_role;');
 
 async function asUser(id, action) {
   await db.exec('reset role;');
