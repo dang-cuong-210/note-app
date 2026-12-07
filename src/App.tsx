@@ -51,7 +51,10 @@ function AppContent() {
   const trashCleanupAccountRef = useRef<string | null>(null);
   const [isDesktop, setIsDesktop] = useState(() => window.innerWidth >= 1024);
   const [view, setView] = useState<ViewType>(() => getPushReminderIntent(window.location.search) ? { kind: 'habits' } : getInitialView());
-  const [pushHabitId] = useState<string | null>(() => getPushReminderIntent(window.location.search)?.habitId ?? null);
+  const [pushHabitId, setPushHabitId] = useState<string | null>(() => getPushReminderIntent(window.location.search)?.habitId ?? null);
+  useEffect(() => {
+    if (view.kind !== 'habits' && pushHabitId) setPushHabitId(null);
+  }, [view.kind, pushHabitId]);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('habitReminder') !== '1') return;
