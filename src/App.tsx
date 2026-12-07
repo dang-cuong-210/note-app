@@ -749,6 +749,7 @@ function AppContent() {
             onImport={data.importData}
             onBack={handleBackFromSettings}
             userEmail={user.email ?? null}
+            userId={user.id}
             online={data.online}
             syncing={data.syncing}
             syncConflicts={data.syncConflicts + data.folderConflicts.length}
