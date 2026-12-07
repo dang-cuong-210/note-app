@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { AuthContext, type AuthContextValue } from '@/contexts/AuthContext';
+import { cleanupPushOnSignOut } from '@/features/habits/pushReminders';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -37,8 +38,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    if (user?.id) {
+      // Never block sign-out if the device is offline or an old subscription is gone.
+      try { await cleanupPushOnSignOut(user.id); }
+      catch { /* The browser subscription was revoked locally whenever possible. */ }
+    }
     await supabase.auth.signOut();
-  }, []);
+  }, [user]);
 
   const value: AuthContextValue = {
     user,
