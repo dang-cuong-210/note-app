@@ -49,8 +49,9 @@ create function public.register_habit_push_subscription(
 ) returns void
 language plpgsql security definer set search_path = ''
 as $$
-declare v_user uuid := auth.uid();
-declare v_host text;
+declare
+  v_user uuid := auth.uid();
+  v_host text;
 begin
   if v_user is null then raise exception 'Sign in before registering push'; end if;
   v_host := lower(substring(p_endpoint from '^https://([^/:?#]+)'));
