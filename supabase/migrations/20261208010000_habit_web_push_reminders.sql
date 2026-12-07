@@ -143,17 +143,18 @@ begin
       order by r.habit_id, s.id
       limit 100
     ), claimed as (
-      insert into public.habit_push_deliveries
+      insert into public.habit_push_deliveries as existing_delivery
         (user_id, habit_id, subscription_id, local_date, status, attempts, claimed_at)
       select d.user_id, d.habit_id, d.subscription_id, d.local_date, 'claimed', 1, p_now
       from due d
-      on conflict (habit_id, subscription_id, local_date) do update
-      set attempts = public.habit_push_deliveries.attempts + 1,
+      on conflict on constraint habit_push_deliveries_habit_id_subscription_id_local_date_key do update
+      set attempts = existing_delivery.attempts + 1,
           claimed_at = p_now, status = 'claimed', last_error = null
-      where public.habit_push_deliveries.status = 'failed'
-        and public.habit_push_deliveries.attempts < 3
-        and public.habit_push_deliveries.claimed_at <= p_now - interval '2 minutes'
-      returning id, habit_id, subscription_id, local_date
+      where existing_delivery.status = 'failed'
+        and existing_delivery.attempts < 3
+        and existing_delivery.claimed_at <= p_now - interval '2 minutes'
+      returning existing_delivery.id, existing_delivery.habit_id,
+                existing_delivery.subscription_id, existing_delivery.local_date
     )
     select c.id, d.subscription_id, d.endpoint, d.p256dh, d.auth_key,
            d.habit_id, d.habit_name, d.local_date
