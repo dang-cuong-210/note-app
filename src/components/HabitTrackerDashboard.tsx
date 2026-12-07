@@ -9,6 +9,7 @@ import { listHabitLogs, listHabitSchedules } from '@/features/habits/services';
 import type { CreateHabitInput, Habit, HabitDate, HabitSchedulePeriod, UpdateHabitInput } from '@/features/habits/types';
 import { HABIT_WEEKDAYS, addHabitDays, dateInTimezone, getHabitMetrics, getWeekHabitDate, isHabitDateScheduled, startOfHabitWeek } from '@/features/habits/dashboardModel.mjs';
 import { TanookiMark } from '@/components/TanookiBrand';
+import { HabitDetail } from '@/components/HabitDetail';
 
 interface HabitTrackerDashboardProps {
   userId: string;
@@ -55,6 +56,7 @@ export function HabitTrackerDashboard({ userId, onBackToHome }: HabitTrackerDash
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [weekOffset, setWeekOffset] = useState(0);
+  const [selectedHabitId, setSelectedHabitId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -184,6 +186,24 @@ export function HabitTrackerDashboard({ userId, onBackToHome }: HabitTrackerDash
   };
 
   const retry = () => { void habitState.refresh().catch(() => undefined); };
+  const selectedHabit = habitState.habits.find((habit) => habit.id === selectedHabitId);
+
+  if (selectedHabit) {
+    return <section className="tanooki-habits-dashboard" aria-label={`Chi tiết thói quen ${selectedHabit.name}`}>
+      <HabitDetail
+        habit={selectedHabit}
+        history={history[selectedHabit.id]}
+        loading={historyLoading}
+        saving={habitState.saving}
+        isOnline={habitState.isOnline}
+        error={historyError || habitState.error}
+        onRetry={retry}
+        onBack={() => setSelectedHabitId(null)}
+        onBackToHome={onBackToHome}
+        onToggleCheckIn={(date, completed) => toggleCheckIn(selectedHabit, date, completed)}
+      />
+    </section>;
+  }
 
   return <section className="tanooki-habits-dashboard" aria-labelledby="habits-page-title">
     <div className="tanooki-habits-content">
@@ -226,7 +246,7 @@ export function HabitTrackerDashboard({ userId, onBackToHome }: HabitTrackerDash
                   {done && <Check size={17} strokeWidth={3} aria-hidden="true" />}
                 </button>
                 <span className="tanooki-habit-emoji" aria-hidden="true">{habit.icon}</span>
-                <span className="tanooki-habit-today-copy"><strong>{habit.name}</strong><span>{scheduleLabel(history[habit.id]?.schedules ?? [])}</span></span>
+                <button type="button" className="tanooki-habit-today-copy tanooki-habit-open-detail" onClick={() => setSelectedHabitId(habit.id)} aria-label={`Xem chi tiết ${habit.name}`}><strong>{habit.name}</strong><span>{scheduleLabel(history[habit.id]?.schedules ?? [])}</span></button>
                 <span className="tanooki-habit-streak"><Flame size={16} fill="currentColor" aria-hidden="true" />{metrics?.currentStreak ?? 0} ngày</span>
               </div>;
             })}
@@ -285,12 +305,13 @@ export function HabitTrackerDashboard({ userId, onBackToHome }: HabitTrackerDash
               const metrics = todayByHabit[habit.id];
               return <article key={habit.id} className={`tanooki-habit-list-row${habit.status === 'paused' ? ' is-paused' : ''}`}>
                 <span className="tanooki-habit-emoji" aria-hidden="true">{habit.icon}</span>
-                <span className="tanooki-habit-list-name"><strong>{habit.name}</strong><span>{scheduleLabel(history[habit.id]?.schedules ?? [])}</span></span>
+                <button type="button" className="tanooki-habit-list-name tanooki-habit-open-detail" onClick={() => setSelectedHabitId(habit.id)} aria-label={`Xem chi tiết ${habit.name}`}><strong>{habit.name}</strong><span>{scheduleLabel(history[habit.id]?.schedules ?? [])}</span></button>
                 <span className="tanooki-habit-list-streak"><Flame size={15} fill="currentColor" aria-hidden="true" />{metrics?.currentStreak ?? 0} ngày</span>
                 <span className="tanooki-habit-list-rate">{metrics?.completionRate ?? 0}%</span>
                 <div className="tanooki-habit-menu-wrap">
                   <button type="button" className="tanooki-habit-menu-trigger" aria-label={`Thao tác ${habit.name}`} aria-haspopup="menu" aria-expanded={menuFor === habit.id} onClick={() => setMenuFor((current) => current === habit.id ? null : habit.id)}><MoreHorizontal size={19} /></button>
                   {menuFor === habit.id && <div className="tanooki-habit-action-menu" role="menu" aria-label={`Thao tác ${habit.name}`}>
+                    <button type="button" role="menuitem" onClick={() => { setMenuFor(null); setSelectedHabitId(habit.id); }}>Xem chi tiết</button>
                     <button type="button" role="menuitem" onClick={() => openEditForm(habit)}>Chỉnh sửa</button>
                     <button type="button" role="menuitem" onClick={() => void changeStatus(habit, habit.status === 'paused' ? 'active' : 'paused')}>{habit.status === 'paused' ? 'Tiếp tục' : 'Tạm dừng'}</button>
                     <button type="button" role="menuitem" onClick={() => void changeStatus(habit, 'archived')}><Archive size={14} />Lưu trữ</button>

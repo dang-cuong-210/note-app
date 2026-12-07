@@ -1716,3 +1716,67 @@ input[data-global-search]:focus-visible {
     body:has(.tanooki-mobile-bottom-nav) .tanooki-toast-stack { bottom: calc(84px + env(safe-area-inset-bottom)); }
   }
 }
+
+
+/* Habit Tracker phase 3: per-habit detail and schedule-aware monthly heatmap. */
+@layer components {
+  .tanooki-habit-open-detail { border: 0; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+  .tanooki-habit-open-detail:hover > strong { color: var(--accent); }
+  .tanooki-habit-open-detail:focus-visible { border-radius: 6px; outline: 2px solid var(--accent); outline-offset: 3px; }
+  .tanooki-habit-detail-content { max-width: 1100px; }
+  .tanooki-habit-detail-back { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; margin-bottom: 15px; border-radius: 10px; padding: 0 8px; color: var(--accent); font-size: 14px; font-weight: 600; }
+  .tanooki-habit-detail-back:hover { background: var(--accent-light); }
+  .tanooki-habit-detail-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+  .tanooki-habit-detail-icon { display: grid; width: 64px; height: 64px; flex: none; place-items: center; border: 1px solid; border-radius: 18px; font-size: 32px; }
+  .tanooki-habit-detail-heading { min-width: 0; }
+  .tanooki-habit-detail-heading h1 { margin: 0; overflow-wrap: anywhere; font-size: 29px; font-weight: 750; line-height: 1.25; }
+  .tanooki-habit-detail-heading p { margin: 5px 0 0; color: var(--text-secondary); font-size: 13px; }
+  .tanooki-habit-detail-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .tanooki-habit-detail-stats > div { display: grid; min-height: 98px; align-content: center; gap: 5px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--bg); padding: 14px; }
+  .tanooki-habit-detail-stats svg { color: var(--accent); }
+  .tanooki-habit-detail-stats span { color: var(--text-secondary); font-size: 12px; }
+  .tanooki-habit-detail-stats strong { font-size: 23px; font-variant-numeric: tabular-nums; }
+  .tanooki-habit-heatmap { max-width: 980px; }
+  .tanooki-habit-detail-calendar-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 19px; }
+  .tanooki-habit-detail-calendar-heading h2 { margin: 0; font-size: 19px; font-weight: 700; }
+  .tanooki-habit-detail-calendar-heading p { margin: 5px 0 0; color: var(--text-secondary); font-size: 12px; }
+  .tanooki-habit-month-nav { display: grid; grid-template-columns: 42px minmax(128px, auto) 42px; align-items: center; justify-items: center; gap: 3px; }
+  .tanooki-habit-month-nav strong { font-size: 13px; font-weight: 650; white-space: nowrap; }
+  .tanooki-habit-month-nav button { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 10px; color: var(--accent); }
+  .tanooki-habit-month-nav button:hover:not(:disabled) { background: var(--accent-light); }
+  .tanooki-habit-month-nav button:disabled { opacity: .3; cursor: not-allowed; }
+  .tanooki-habit-heatmap-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+  .tanooki-habit-heatmap-weekday { display: grid; min-height: 31px; place-items: center; color: var(--text-secondary); font-size: 12px; font-weight: 650; }
+  .tanooki-habit-heatmap-day { display: grid; min-width: 0; min-height: 55px; place-items: center; border: 1px solid var(--border); border-radius: 11px; background: var(--bg-secondary); color: var(--text-tertiary); font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .tanooki-habit-heatmap-day.is-completed { border-color: #367a54; background: #367a54; color: white; }
+  .tanooki-habit-heatmap-day.is-scheduled { background: var(--accent-light); color: var(--text); }
+  .tanooki-habit-heatmap-day.is-unscheduled { background: color-mix(in srgb, var(--bg-secondary) 55%, var(--bg)); color: var(--text-tertiary); }
+  .tanooki-habit-heatmap-day.is-outside { border: 0; background: transparent; }
+  .tanooki-habit-heatmap-day.is-today { outline: 2px solid var(--accent); outline-offset: -3px; }
+  .tanooki-habit-heatmap-day.is-disabled { opacity: .54; }
+  button.tanooki-habit-heatmap-day { cursor: pointer; transition: filter 120ms ease; }
+  button.tanooki-habit-heatmap-day:hover:not(:disabled) { filter: brightness(.92); }
+  button.tanooki-habit-heatmap-day:disabled { cursor: not-allowed; }
+  .tanooki-habit-heatmap-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 19px; }
+  .tanooki-habit-heatmap-legend span { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 12px; }
+  .tanooki-habit-heatmap-legend i { width: 13px; height: 13px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-secondary); }
+  .tanooki-habit-heatmap-legend i.is-completed { border-color: #367a54; background: #367a54; }
+  .tanooki-habit-heatmap-legend i.is-scheduled { background: var(--accent-light); }
+  .tanooki-habit-heatmap-caption { margin: 17px 0 0; color: var(--text-tertiary); font-size: 12px; line-height: 1.5; }
+  @media (max-width: 767px) {
+    .tanooki-habit-detail-content { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    .tanooki-habit-detail-header { gap: 11px; margin-bottom: 17px; }
+    .tanooki-habit-detail-icon { width: 52px; height: 52px; border-radius: 14px; font-size: 26px; }
+    .tanooki-habit-detail-heading h1 { font-size: 23px; }
+    .tanooki-habit-detail-heading p { font-size: 11px; }
+    .tanooki-habit-detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .tanooki-habit-detail-stats > div { min-height: 85px; padding: 11px; }
+    .tanooki-habit-detail-stats span { font-size: 11px; }
+    .tanooki-habit-detail-stats strong { font-size: 20px; }
+    .tanooki-habit-detail-calendar-heading { align-items: flex-start; flex-direction: column; }
+    .tanooki-habit-month-nav { width: 100%; grid-template-columns: 44px minmax(0, 1fr) 44px; }
+    .tanooki-habit-month-nav strong { font-size: 14px; }
+    .tanooki-habit-heatmap-grid { gap: 4px; }
+    .tanooki-habit-heatmap-day { min-height: 43px; border-radius: 9px; font-size: 12px; }
+  }
+}
