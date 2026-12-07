@@ -89,6 +89,6 @@ test('UI links Habit rows to Detail with calendar actions using existing service
   assert.match(detail, /disabled=\{!isOnline \|\| saving\}/);
   assert.match(detail, /aria-pressed=\{cell\.completed\}/);
   assert.match(detail, /cell\.canCheckIn \?/);
-  assert.match(detail, /onBackToHome=\{onBackToHome\}/);
+  assert.match(detail, /onClick=\{onBackToHome\}/);
   assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.tanooki-habit-heatmap-day/);
 });
