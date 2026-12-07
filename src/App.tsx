@@ -748,6 +748,12 @@ function AppContent() {
             onUpdateSettings={data.updateSettings}
             onImport={data.importData}
             onBack={handleBackFromSettings}
+            userEmail={user.email ?? null}
+            online={data.online}
+            syncing={data.syncing}
+            syncConflicts={data.syncConflicts + data.folderConflicts.length}
+            onSyncNow={data.flushAll}
+            onSignOut={signOut}
           />
           </div>
         ) : showEditor ? (
