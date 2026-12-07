@@ -59,7 +59,7 @@ test('mobile More menu opens the shared Habit Tracker dashboard', () => {
   assert.match(mobileNavigation, /label: 'Thói quen', icon: CalendarCheck, action: \(\) => onNavigate\(\{ kind: 'habits' \}\)/);
   assert.match(app, /const showMobileMore = .*view\.kind !== 'habits'/);
   assert.match(app, /const showHabits = view\.kind === 'habits'/);
-  assert.match(app, /const showMobileBottomNav = !showHabits && shouldShowMobileBottomNav\(/);
+  assert.match(app, /const showMobileBottomNav = !showHabits && !showSettings && shouldShowMobileBottomNav\(/);
   assert.match(app, /\{showMobileBottomNav && \(\s*<MobileBottomNav/);
   assert.doesNotMatch(app, /if \(view\.kind === 'habits'\) setView\(\{ kind: 'all' \}\)/);
 });
