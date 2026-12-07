@@ -1,0 +1,8 @@
+# Push configuration endpoint exposes only the public VAPID key.
+[functions.habit-push-config]
+verify_jwt = false
+
+# The scheduled sender authenticates with HABIT_PUSH_CRON_SECRET.
+# Disable platform JWT validation, not the custom secret check.
+[functions.habit-push-dispatch]
+verify_jwt = false
