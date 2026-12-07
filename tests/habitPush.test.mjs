@@ -98,6 +98,36 @@ test('only due, incomplete scheduled Habits are claimed once per local date', as
   assert.equal((await asService(() => db.query('select * from public.claim_due_habit_push($1::timestamptz)', [dueTime]))).rowCount, 0);
 });
 
+
+test('completed, paused and off-schedule Habits never trigger pushes', async () => {
+  const iso = ((new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7) + 1;
+  const wrongDay = (iso % 7) + 1;
+  for (const id of ['completed', 'paused', 'off-day']) {
+    await asUser(userA, async () => {
+      await db.query(
+        'insert into public.habits (id,user_id,name,start_date,status) values ($1,$2::uuid,$3,$4::date,$5)',
+        [id, userA, id, today, id === 'paused' ? 'paused' : 'active'],
+      );
+      await db.query(
+        'insert into public.habit_schedule_periods (id,habit_id,user_id,effective_from,weekdays) values ($1,$2,$3::uuid,$4::date,$5::integer[])',
+        ['period-' + id, id, userA, today, id === 'off-day' ? [wrongDay] : [iso]],
+      );
+      await db.query(
+        'insert into public.habit_reminders (habit_id,user_id,enabled) values ($1,$2::uuid,true)',
+        [id, userA],
+      );
+    });
+  }
+  await asUser(userA, () => db.query(
+    'insert into public.habit_logs (id,habit_id,user_id,checkin_date) values ($1,$2,$3::uuid,$4::date)',
+    ['completed-log', 'completed', userA, today],
+  ));
+  const result = await asService(() => db.query(
+    'select * from public.claim_due_habit_push($1::timestamptz)', [dueTime],
+  ));
+  assert.equal(result.rowCount, 0, 'no notification after check-in, while paused, or off-schedule');
+});
+
 test('server sender enforces cron secret and does not return VAPID private key', async () => {
   const [dispatch, config, sw, settings, detail] = await Promise.all([
     readFile(new URL('../supabase/functions/habit-push-dispatch/index.ts', import.meta.url), 'utf8'),
