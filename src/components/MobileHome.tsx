@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Archive, ArchiveRestore, CalendarCheck, ChevronRight, Copy, Edit3, FileText, Folder, Pin, PinOff, Plus, Search, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, CalendarCheck, ChevronRight, Copy, Edit3, FileText, Folder, Pin, PinOff, Plus, Search, Settings, Trash2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Folder as FolderRecord, Note } from '@/types';
 import type { ViewType } from '@/lib/navigation';
@@ -67,6 +67,7 @@ export function MobileHome({ notes, folders, searchQuery, onSearchChange, onSear
   return <div className="tanooki-mobile-home" {...longPressHandlers}>
     <header className="tanooki-mobile-home-header">
       <button type="button" className="tanooki-mobile-home-brand" onClick={() => window.location.reload()} aria-label="Tải lại Tanooki" title="Tải lại Tanooki"><TanookiMark /><span>Tanooki</span></button>
+      <button type="button" className="tanooki-mobile-home-settings" onClick={() => onOpenView({ kind: 'settings' })} aria-label="Mở cài đặt" title="Cài đặt"><Settings size={23} aria-hidden="true" /></button>
       <label className="tanooki-mobile-home-search">
         <Search size={22} aria-hidden="true" />
         <input data-global-search value={searchQuery} onChange={(event) => onSearchChange(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } }} placeholder="Tìm kiếm ghi chú, thư mục..." aria-label="Tìm kiếm ghi chú, thư mục" />
