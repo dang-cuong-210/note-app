@@ -636,7 +636,7 @@ function AppContent() {
         )}
 
         {showHabits ? (
-          <HabitTrackerDashboard userId={user.id} />
+          <HabitTrackerDashboard userId={user.id} onBackToHome={openMobileHome} />
         ) : showHome ? (
           <TanookiDashboard
             notes={data.notes}
