@@ -12,6 +12,7 @@ import { TanookiMark } from '@/components/TanookiBrand';
 
 interface HabitTrackerDashboardProps {
   userId: string;
+  onBackToHome: () => void;
 }
 
 interface HabitHistory {
@@ -48,7 +49,7 @@ function daysBetween(from: HabitDate, through: HabitDate) {
   return dates;
 }
 
-export function HabitTrackerDashboard({ userId }: HabitTrackerDashboardProps) {
+export function HabitTrackerDashboard({ userId, onBackToHome }: HabitTrackerDashboardProps) {
   const habitState = useHabits(userId);
   const [history, setHistory] = useState<Record<string, HabitHistory>>({});
   const [historyLoading, setHistoryLoading] = useState(false);
@@ -186,7 +187,7 @@ export function HabitTrackerDashboard({ userId }: HabitTrackerDashboardProps) {
 
   return <section className="tanooki-habits-dashboard" aria-labelledby="habits-page-title">
     <div className="tanooki-habits-content">
-      <div className="tanooki-habit-mobile-brand"><TanookiMark /><span>Tanooki</span></div>
+      <button type="button" className="tanooki-habit-mobile-brand" onClick={onBackToHome} aria-label="Về trang chủ Tanooki"><TanookiMark /><span>Tanooki</span></button>
       <header className="tanooki-habits-header">
         <div className="tanooki-habits-title-copy">
           <div className="tanooki-habits-title-line"><CalendarCheck size={30} aria-hidden="true" /><h1 id="habits-page-title">Thói quen</h1></div>
