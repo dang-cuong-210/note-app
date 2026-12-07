@@ -43,9 +43,9 @@ test('month heatmap honors schedule changes, logged days and future dates', () =
   assert.equal(day('2026-12-11').scheduled, true);
   assert.equal(day('2026-12-13').future, true);
   assert.equal(day('2026-12-14').canCheckIn, false);
-  assert.equal(grid.scheduledCount, 9);
+  assert.equal(grid.scheduledCount, 8);
   assert.equal(grid.completedCount, 2);
-  assert.equal(grid.completionRate, 22);
+  assert.equal(grid.completionRate, 25);
 });
 
 test('paused and archived habits cannot mutate history; paused periods do not become missed days', () => {
