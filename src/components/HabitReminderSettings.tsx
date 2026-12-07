@@ -18,9 +18,10 @@ export function HabitReminderSettings({ habit }: { habit: Habit }) {
     setLoading(true);
     setError(null);
     setSuccess(false);
-    void supabase.from('habit_reminders').select('enabled,reminder_time')
-      .eq('habit_id', habit.id).eq('user_id', habit.user_id).maybeSingle()
-      .then(({ data, error: readError }) => {
+    void (async () => {
+      try {
+        const { data, error: readError } = await supabase.from('habit_reminders').select('enabled,reminder_time')
+          .eq('habit_id', habit.id).eq('user_id', habit.user_id).maybeSingle();
         if (!alive) return;
         if (readError) throw readError;
         const result = {
@@ -29,11 +30,12 @@ export function HabitReminderSettings({ habit }: { habit: Habit }) {
         };
         setSaved(result);
         setTime(result.time);
-      }).catch((cause: unknown) => {
+      } catch (cause) {
         if (alive) setError(cause instanceof Error ? cause.message : 'Không thể tải giờ nhắc.');
-      }).finally(() => {
+      } finally {
         if (alive) setLoading(false);
-      });
+      }
+    })();
     return () => { alive = false; };
   }, [habit.id, habit.user_id]);
 
