@@ -68,7 +68,7 @@ export function HabitDetail({ habit, history, loading, saving, isOnline, error, 
     </header>
     {!isOnline && <div className="tanooki-habit-notice is-offline" role="status"><WifiOff size={17} />Ngoại tuyến: chỉ xem lịch sử đã tải; không thể check-in.</div>}
     {error && <div className="tanooki-habit-notice is-error" role="alert"><span>{error}</span><button type="button" onClick={onRetry}>Thử lại</button></div>}
-    {loading || !history ? <div className="tanooki-habit-loading" role="status"><LoaderCircle className="animate-spin" size={18} />Đang tải lịch sử…</div> : <>
+    {loading ? <div className="tanooki-habit-loading" role="status"><LoaderCircle className="animate-spin" size={18} />Đang tải lịch sử…</div> : !history ? <div className="tanooki-habit-inline-empty">Chưa tải được lịch sử. Chọn “Thử lại” để tải lại dữ liệu.</div> : <>
       <div className="tanooki-habit-detail-stats" aria-label="Thống kê thói quen">
         <div><Flame size={19} aria-hidden="true" /><span>Chuỗi hiện tại</span><strong>{metrics.currentStreak} ngày</strong></div>
         <div><Trophy size={19} aria-hidden="true" /><span>Chuỗi dài nhất</span><strong>{metrics.longestStreak} ngày</strong></div>
