@@ -91,7 +91,7 @@ test('only due, incomplete scheduled Habits are claimed once per local date', as
   const result = await asService(() => db.query('select * from public.claim_due_habit_push($1::timestamptz)', [dueTime]));
   assert.equal(result.rowCount, 1);
   assert.equal(result.rows[0].habit_id, 'h1');
-  assert.equal(result.rows[0].local_date, today);
+  assert.equal(new Date(result.rows[0].local_date).toISOString().slice(0, 10), today);
   assert.equal((await asService(() => db.query('select * from public.claim_due_habit_push($1::timestamptz)', [dueTime]))).rowCount, 0);
   assert.equal((await asService(() => db.query('select * from public.claim_due_habit_push($1::timestamptz)', [today + 'T10:45:00Z']))).rowCount, 0);
   await asService(() => db.query("update public.habit_push_deliveries set status='sent' where habit_id='h1'"));
