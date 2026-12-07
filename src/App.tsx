@@ -504,7 +504,7 @@ function AppContent() {
   const showHabits = view.kind === 'habits';
   const showEditor = view.kind !== 'settings' && view.kind !== 'habits' && view.kind !== 'trash' && !showHome && !showMobileHome && !showMobileFolders && !showMobileMore && !showMobileWorkspace;
   const showSettings = view.kind === 'settings';
-  const showMobileBottomNav = !showHabits && shouldShowMobileBottomNav(isDesktop, selectedNoteId, view) && mobileDestination !== 'all' && view.kind !== 'trash' && view.kind !== 'recent' && !showMobileWorkspace;
+  const showMobileBottomNav = !showHabits && !showSettings && shouldShowMobileBottomNav(isDesktop, selectedNoteId, view) && mobileDestination !== 'all' && view.kind !== 'trash' && view.kind !== 'recent' && !showMobileWorkspace;
 
   const openMobileSearch = () => {
     setMobileDestination('search');

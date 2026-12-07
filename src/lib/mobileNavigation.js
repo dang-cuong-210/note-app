@@ -21,7 +21,7 @@ export function getMobileNewNoteState(noteId) {
 }
 
 export function shouldShowMobileBottomNav(isDesktop, selectedNoteId, view) {
-  return !isDesktop && view.kind !== 'home' && view.kind !== 'habits' && (!selectedNoteId || view.kind === 'trash');
+  return !isDesktop && view.kind !== 'home' && view.kind !== 'habits' && view.kind !== 'settings' && (!selectedNoteId || view.kind === 'trash');
 }
 /** Save the first list origin for an editor session; editor-created notes keep it. */
 export function captureMobileNoteOrigin(current, existing = null, preserveExisting = false, openedNoteId = null) {
