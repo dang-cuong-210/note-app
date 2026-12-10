@@ -792,6 +792,7 @@ function Workspace() {
             onImport={data.importData}
             onBack={handleBackFromSettings}
             userEmail={user?.email ?? null}
+            userId={user?.id ?? null}
             onGuestSignIn={guest ? openAuth : undefined}
             online={data.online}
             syncing={data.syncing}
