@@ -17,6 +17,7 @@ import { summarizeJsonImport } from '@/lib/jsonBackup.js';
 import type { JsonBackup } from '@/lib/jsonBackup.js';
 import { useToast } from '@/contexts/ToastContext';
 import { PushSettings } from '@/components/PushSettings';
+import { PasswordChangeSettings } from '@/components/PasswordChangeSettings';
 
 interface SettingsViewProps {
   settings: Settings;
@@ -26,6 +27,7 @@ interface SettingsViewProps {
   onImport: (data: JsonBackup) => Promise<{ notesAdded: number; notesUpdated: number; foldersAdded: number; foldersUpdated: number; failed: number }>;
   onBack: () => void;
   userEmail: string | null;
+  userId?: string | null;
   onGuestSignIn?: () => void;
   online: boolean;
   syncing: boolean;
@@ -42,6 +44,7 @@ export function SettingsView({
   onImport,
   onBack,
   userEmail,
+  userId,
   onGuestSignIn,
   online,
   syncing,
@@ -166,6 +169,7 @@ export function SettingsView({
                 <LogOut size={17} aria-hidden="true" /> Đăng xuất
               </button>}
             </div>
+            {!onGuestSignIn && userId && <PasswordChangeSettings userEmail={userEmail} userId={userId} />}
           </Section>
 
           {!onGuestSignIn && <>
