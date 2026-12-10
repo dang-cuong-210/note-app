@@ -29,7 +29,7 @@ test('Settings wires account, sync state, and a safe sign-out warning', async ()
     source('../src/components/SettingsView.tsx'),
     source('../src/App.tsx'),
   ]);
-  assert.match(app, /userEmail=\{user\.email \?\? null\}/);
+  assert.match(app, /userEmail=\{user\?\.email \?\? null\}/);
   assert.match(app, /onSyncNow=\{data\.flushAll\}/);
   assert.match(app, /onSignOut=\{signOut\}/);
   assert.match(settings, /const pendingNotes = notes\.filter\(\(note\) => note\.syncPending\)\.length/);

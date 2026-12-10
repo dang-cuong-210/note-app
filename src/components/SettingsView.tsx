@@ -26,6 +26,7 @@ interface SettingsViewProps {
   onImport: (data: JsonBackup) => Promise<{ notesAdded: number; notesUpdated: number; foldersAdded: number; foldersUpdated: number; failed: number }>;
   onBack: () => void;
   userEmail: string | null;
+  onGuestSignIn?: () => void;
   online: boolean;
   syncing: boolean;
   syncConflicts: number;
@@ -41,6 +42,7 @@ export function SettingsView({
   onImport,
   onBack,
   userEmail,
+  onGuestSignIn,
   online,
   syncing,
   syncConflicts,
@@ -99,14 +101,16 @@ export function SettingsView({
           `${summary.foldersToUpdate} thư mục sẽ được cập nhật`,
           ...(summary.applySettings ? ['Cài đặt trên thiết bị này sẽ được áp dụng'] : []),
           '',
-          'Tệp đính kèm, ảnh và video không được nhập từ tệp JSON này.',
+          onGuestSignIn
+            ? 'Tệp đính kèm không được nhập từ tệp JSON này.'
+            : 'Tệp đính kèm, ảnh và video không được nhập từ tệp JSON này.',
         ];
         if (!window.confirm(`Nhập dữ liệu này?\n\n${lines.join('\n')}`)) return;
         const result = await onImport(data);
         const changed = result.notesAdded + result.notesUpdated + result.foldersAdded + result.foldersUpdated;
         toast(result.failed
           ? `Đã nhập một phần; ${result.failed} mục chưa thể lưu. Các ghi chú đã được đưa vào hàng đợi đồng bộ.`
-          : changed ? `Đã nhập ${result.notesAdded} ghi chú mới, cập nhật ${result.notesUpdated}; ${result.foldersAdded} thư mục mới, cập nhật ${result.foldersUpdated}. Dữ liệu đang được đồng bộ.`
+          : changed ? `Đã nhập ${result.notesAdded} ghi chú mới, cập nhật ${result.notesUpdated}; ${result.foldersAdded} thư mục mới, cập nhật ${result.foldersUpdated}. ${onGuestSignIn ? 'Đã lưu trên trình duyệt này.' : 'Dữ liệu đang được đồng bộ.'}`
             : summary.applySettings ? 'Đã áp dụng cài đặt trên thiết bị này.' : 'Không có ghi chú hoặc thư mục mới để nhập');
       } catch (error) {
         toast(error instanceof Error ? error.message : 'Không thể nhập tệp JSON này.');
@@ -152,16 +156,19 @@ export function SettingsView({
               <div className="flex items-start gap-3">
                 <UserRound size={20} aria-hidden="true" className="mt-0.5 shrink-0" style={{ color: 'var(--accent)' }} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>Đang đăng nhập</p>
-                  <p className="mt-1 break-all text-sm" style={{ color: 'var(--text-secondary)' }}>{userEmail || 'Tài khoản Tanooki'}</p>
+                  <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>{onGuestSignIn ? 'Chế độ khách' : 'Đang đăng nhập'}</p>
+                  <p className="mt-1 break-all text-sm" style={{ color: 'var(--text-secondary)' }}>{onGuestSignIn ? 'Dữ liệu khách được lưu trên trình duyệt này.' : userEmail || 'Tài khoản Tanooki'}</p>
                 </div>
               </div>
-              <button type="button" onClick={handleSignOut} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold hover-bg" style={{ borderColor: 'var(--border)', color: 'var(--danger)' }}>
+              {onGuestSignIn ? (
+                <button type="button" onClick={onGuestSignIn} className="tanooki-button-ghost">Đăng nhập / Đăng ký</button>
+              ) : <button type="button" onClick={handleSignOut} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold hover-bg" style={{ borderColor: 'var(--border)', color: 'var(--danger)' }}>
                 <LogOut size={17} aria-hidden="true" /> Đăng xuất
-              </button>
+              </button>}
             </div>
           </Section>
 
+          {!onGuestSignIn && <>
           {/* Sync */}
           <Section title="Kết nối và đồng bộ">
             <div className="rounded-xl border px-4 py-3 space-y-3" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}>
@@ -184,6 +191,7 @@ export function SettingsView({
           <Section title="Thông báo thói quen">
             <PushSettings />
           </Section>
+          </>}
 
           {/* Appearance */}
           <Section title="Giao diện">
@@ -278,7 +286,9 @@ export function SettingsView({
               </div>
             </button>
             <p className="px-1 text-xs text-tertiary" style={{ color: 'var(--text-tertiary)' }}>
-              Chỉ bao gồm ghi chú, thư mục và cài đặt thiết bị. Không bao gồm thói quen (Habit Tracker), tệp đính kèm, ảnh hoặc video. Đây không phải bản sao lưu đầy đủ tài khoản.
+              {onGuestSignIn
+                ? 'Bao gồm ghi chú, ảnh chèn trực tiếp, thư mục và cài đặt. Tệp đính kèm cần được tải xuống riêng.'
+                : 'Chỉ bao gồm ghi chú, thư mục và cài đặt thiết bị. Không bao gồm thói quen (Habit Tracker), tệp đính kèm, ảnh hoặc video. Đây không phải bản sao lưu đầy đủ tài khoản.'}
             </p>
             <input
               ref={fileRef}

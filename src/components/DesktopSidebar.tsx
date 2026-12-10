@@ -21,7 +21,7 @@ interface DesktopSidebarProps {
   onAddFolder: (name: string, parentId?: string | null) => void;
   onRenameFolder: (id: string, name: string) => void;
   onDeleteFolder: (id: string) => void;
-  onSignOut: () => void;
+  onSignOut?: () => void;
   hideSearch?: boolean;
 }
 
@@ -162,7 +162,7 @@ export function DesktopSidebar(props: DesktopSidebarProps) {
 
     <div className="space-y-1 border-t p-3" style={{ borderColor: 'var(--border)' }}>
       <button type="button" onClick={() => onViewChange({ kind: 'settings' })} aria-current={currentView.kind === 'settings' ? 'page' : undefined} className={`tanooki-desktop-nav-item ${currentView.kind === 'settings' ? 'is-active' : ''}`}><SettingsIcon size={18} /><span>Cài đặt</span></button>
-      <button type="button" onClick={onSignOut} className="tanooki-desktop-nav-item"><LogOut size={18} /><span>Đăng xuất</span></button>
+      {onSignOut && <button type="button" onClick={onSignOut} className="tanooki-desktop-nav-item"><LogOut size={18} /><span>Đăng xuất</span></button>}
     </div>
   </aside>;
 }

@@ -1,5 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import { CloudOff } from 'lucide-react';
+import { useGuestData } from '@/hooks/useGuestData';
 import { useAppData } from '@/hooks/useAppData';
 import { ToastProvider } from '@/components/ToastProvider';
 import { AuthProvider } from '@/components/AuthProvider';
@@ -40,9 +41,25 @@ type MobileNoteNavigationContext = {
   openedNoteId?: string | null;
 };
 
+const GUEST_WORKSPACE_ID = 'tanooki-guest';
+
 function AppContent() {
-  const { user, loading: authLoading, signOut } = useAuth();
-  const data = useAppData(user?.id ?? null);
+  const { user, loading } = useAuth();
+  if (loading) return <TanookiLoading>Đang mở Tanooki…</TanookiLoading>;
+  return <Workspace key={user ? `account:${user.id}` : GUEST_WORKSPACE_ID} />;
+}
+
+function Workspace() {
+  const { user, signOut } = useAuth();
+  const guest = !user;
+  const workspaceId = user?.id ?? GUEST_WORKSPACE_ID;
+  const accountData = useAppData(user?.id ?? null);
+  const guestData = useGuestData(guest);
+  const data = guest ? { ...accountData, ...guestData } : accountData;
+  const [authOpen, setAuthOpen] = useState(false);
+  const openAuth = () => {
+    void guestData.flushAll().then(() => setAuthOpen(true)).catch(() => {});
+  };
   const dataRef = useRef(data);
   dataRef.current = data;
   const { loaded: accountDataLoaded, online, permanentDelete } = data;
@@ -65,7 +82,6 @@ function AppContent() {
   const [recentReturn, setRecentReturn] = useState<{ view: ViewType; selectedNoteId: string | null; mobileDestination: MobileDestination; searchQuery: string; mobileNoteReturn?: MobileNoteNavigationContext | null } | null>(null);
   const [mobileNoteReturn, setMobileNoteReturn] = useState<MobileNoteNavigationContext | null>(null);
   const [settingsReturn, setSettingsReturn] = useState<{ view: ViewType; selectedNoteId: string | null; mobileDestination: MobileDestination; searchQuery: string } | null>(null);
-  const draftOwnerRef = useRef(user?.id ?? null);
   const [focusSearchPending, setFocusSearchPending] = useState(false);
   const [toolsPanelOpen, setToolsPanelOpen] = useState(false);
   const { toast } = useToast();
@@ -90,27 +106,15 @@ function AppContent() {
   }, [view.kind, pushHabitId]);
 
   const recentOpenedAt = useMemo(
-    () => recentOpenState.accountId === user?.id ? recentOpenState.times : {},
-    [recentOpenState.accountId, recentOpenState.times, user?.id]
+    () => recentOpenState.accountId === workspaceId ? recentOpenState.times : {},
+    [recentOpenState.accountId, recentOpenState.times, workspaceId]
   );
 
   useEffect(() => {
-    if (draftOwnerRef.current === (user?.id ?? null)) return;
-    ephemeralDraftIds.current.clear();
-    meaningfulDraftIds.current.clear();
-    explicitlyTrashedDraftIds.current.clear();
-    draftOwnerRef.current = user?.id ?? null;
-  }, [user?.id]);
-
-  useEffect(() => {
-    if (!user?.id) {
-      setRecentOpenState({ accountId: null, times: {} });
-      return;
-    }
     let storage: Storage | null = null;
     try { storage = window.localStorage; } catch { /* Recent tracking can remain in memory if storage is unavailable. */ }
-    setRecentOpenState({ accountId: user.id, times: loadRecentOpenTimes(storage, user.id) });
-  }, [user?.id]);
+    setRecentOpenState({ accountId: workspaceId, times: loadRecentOpenTimes(storage, workspaceId) });
+  }, [workspaceId]);
   const diagnosticsPanel = import.meta.env.DEV ? (
     <RealtimeDiagnosticsPanel diagnostics={data.realtimeDiagnostics} />
   ) : null;
@@ -284,6 +288,10 @@ function AppContent() {
   }, [selectedNoteId, editorVisible, finishEditorSession]);
 
   const handleViewChange = (v: ViewType) => {
+    if (guest && v.kind === 'habits') {
+      openAuth();
+      return;
+    }
     if (v.kind === 'settings') {
       setSettingsReturn((current) => captureSettingsReturnContext({ view, selectedNoteId, mobileDestination, searchQuery }, current));
     } else if (view.kind === 'settings') {
@@ -388,12 +396,11 @@ function AppContent() {
   };
 
   function recordNoteOpen(id: string) {
-    if (!user?.id) return;
     let storage: Storage | null = null;
     try { storage = window.localStorage; } catch { /* Keep opening functional when browser storage is unavailable. */ }
-    const currentTimes = recentOpenState.accountId === user.id ? recentOpenState.times : loadRecentOpenTimes(storage, user.id);
-    const result = recordRecentOpen(storage, user.id, id, Date.now(), currentTimes);
-    if (result.recorded || recentOpenState.accountId !== user.id) setRecentOpenState({ accountId: user.id, times: result.times });
+    const currentTimes = recentOpenState.accountId === workspaceId ? recentOpenState.times : loadRecentOpenTimes(storage, workspaceId);
+    const result = recordRecentOpen(storage, workspaceId, id, Date.now(), currentTimes);
+    if (result.recorded || recentOpenState.accountId !== workspaceId) setRecentOpenState({ accountId: workspaceId, times: result.times });
   }
 
   const handleNavigateRecent = () => {
@@ -440,6 +447,7 @@ function AppContent() {
   const dataLoaded = data.loaded;
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (authOpen) return;
       const target = event.target as HTMLElement | null;
       const isTyping = Boolean(
         target?.isContentEditable ||
@@ -463,7 +471,6 @@ function AppContent() {
         event.preventDefault();
         if (
           isTyping ||
-          !user ||
           !dataLoaded ||
           view.kind === 'trash' ||
           view.kind === 'settings' ||
@@ -493,26 +500,23 @@ function AppContent() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [addNoteShortcut, dataLoaded, searchQuery, selectedNoteId, sidebarOpen, user, view]);
+  }, [addNoteShortcut, dataLoaded, searchQuery, selectedNoteId, sidebarOpen, authOpen, view]);
 
-  // Show auth screen if not signed in
-  if (authLoading) {
+  if (guest && guestData.error === 'load') {
     return (
-      <>
-        <TanookiLoading>Đang mở Tanooki…</TanookiLoading>
-        {diagnosticsPanel}
-      </>
+      <div className="grid min-h-screen place-content-center gap-3 p-6 text-center">
+        <p role="alert">Không thể mở bộ nhớ trên trình duyệt.</p>
+        <button type="button" className="tanooki-button-ghost" onClick={() => void guestData.retry()}>Thử lại</button>
+        <button type="button" className="tanooki-button-ghost" onClick={openAuth}>Đăng nhập / Đăng ký</button>
+        {authOpen && <AuthScreen onClose={() => setAuthOpen(false)} />}
+      </div>
     );
-  }
-
-  if (!user) {
-    return <><AuthScreen />{diagnosticsPanel}</>;
   }
 
   if (!data.loaded) {
     return (
       <>
-        <TanookiLoading>Đang đồng bộ ghi chú của bạn…</TanookiLoading>
+        <TanookiLoading>{guest ? 'Đang mở ghi chú trên thiết bị…' : 'Đang đồng bộ ghi chú của bạn…'}</TanookiLoading>
         {diagnosticsPanel}
       </>
     );
@@ -596,7 +600,20 @@ function AppContent() {
   };
 
   return (
-    <div className="tanooki-app-shell h-screen flex overflow-hidden relative" style={{ backgroundColor: 'var(--bg)' }}>
+    <div className="tanooki-app-shell h-screen flex overflow-hidden relative" data-guest={guest || undefined} style={{ backgroundColor: 'var(--bg)' }}>
+      {guest && (
+        <header className="tanooki-guest-bar">
+          <span>Chế độ khách <small>· Lưu trên trình duyệt này</small></span>
+          <button type="button" className="tanooki-button-ghost" onClick={openAuth}>Đăng nhập / Đăng ký</button>
+        </header>
+      )}
+      {guest && guestData.error === 'save' && (
+        <div className="tanooki-guest-bar" role="alert">
+          <span>Chưa lưu được thay đổi.</span>
+          <button type="button" className="tanooki-button-ghost" onClick={() => void guestData.retry()}>Thử lưu lại</button>
+        </div>
+      )}
+      <div className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
       <FolderSyncNotice conflicts={data.folderConflicts} error={data.folderSyncError} onResolve={data.resolveFolderConflict} />
       {/* The note editor already has a Back button on mobile. */}
             {/* Sidebar - desktop */}
@@ -613,7 +630,7 @@ function AppContent() {
           onAddFolder={data.addFolder}
           onRenameFolder={data.renameFolder}
           onDeleteFolder={data.removeFolder}
-          onSignOut={signOut}
+          onSignOut={guest ? undefined : signOut}
           hideSearch={isDesktop}
         />
       </div>
@@ -637,7 +654,7 @@ function AppContent() {
               onRenameFolder={data.renameFolder}
               onDeleteFolder={data.removeFolder}
               onClose={() => setSidebarOpen(false)}
-              userEmail={user.email}
+              userEmail={user?.email}
               onSignOut={signOut}
             />
           </aside>
@@ -647,7 +664,7 @@ function AppContent() {
       {/* Main area */}
       <main className="max-lg:w-full max-lg:min-w-0 max-lg:max-w-full flex-1 min-w-0 flex overflow-hidden relative">
         {/* Offline indicator */}
-        {!data.online && (
+        {!guest && !data.online && (
           <div
             className="fixed top-0 left-0 right-0 z-50 flex items-center justify-center gap-2 py-1.5 text-xs"
             style={{ backgroundColor: 'var(--warning)', color: 'white' }}
@@ -657,7 +674,7 @@ function AppContent() {
           </div>
         )}
 
-        {showHabits ? (
+        {showHabits && user ? (
           <HabitTrackerDashboard userId={user.id} onBackToHome={openMobileHome} initialHabitId={pushHabitId} />
         ) : showHome ? (
           <TanookiDashboard
@@ -724,6 +741,10 @@ function AppContent() {
         ) : showMobileMore ? (
           <MobileMoreView
             onNavigate={(destination) => {
+              if (guest && destination.kind === 'habits') {
+                openAuth();
+                return;
+              }
               if (destination.kind === 'settings') {
                 setSettingsReturn((current) => captureSettingsReturnContext({ view, selectedNoteId, mobileDestination, searchQuery }, current));
               }
@@ -731,7 +752,7 @@ function AppContent() {
               setMobileDestination(getMobileDestinationAfterView(destination));
               setSelectedNoteId(null);
             }}
-            onSignOut={signOut}
+            onSignOut={guest ? undefined : signOut}
           />
         ) : showMobileWorkspace ? (
           <NoteList
@@ -770,7 +791,8 @@ function AppContent() {
             onUpdateSettings={data.updateSettings}
             onImport={data.importData}
             onBack={handleBackFromSettings}
-            userEmail={user.email ?? null}
+            userEmail={user?.email ?? null}
+            onGuestSignIn={guest ? openAuth : undefined}
             online={data.online}
             syncing={data.syncing}
             syncConflicts={data.syncConflicts + data.folderConflicts.length}
@@ -808,7 +830,7 @@ function AppContent() {
                 onMove={data.moveNote}
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
-                searchAccountId={user?.id ?? null}
+                searchAccountId={workspaceId}
             mobileRecentMode={!isDesktop && view.kind === 'recent'}
             recentOpenedAt={recentOpenedAt}
             onBackFromRecent={handleBackFromRecent}
@@ -826,6 +848,7 @@ function AppContent() {
         <div className={`${selectedNoteId ? 'flex' : 'hidden lg:flex'} max-lg:w-full max-lg:min-w-0 max-lg:max-w-full flex-1 min-w-0 overflow-hidden`}>
               <NoteEditor
                 note={selectedNote}
+                guest={guest}
                 folders={data.folders}
                 attachments={data.getAttachmentsForNote(selectedNote?.id || '')}
                 onUpdate={handleNoteUpdate}
@@ -925,6 +948,8 @@ function AppContent() {
         />
       )}
       {diagnosticsPanel}
+      </div>
+      {authOpen && <AuthScreen onClose={() => setAuthOpen(false)} />}
     </div>
   );
 }

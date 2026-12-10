@@ -1,9 +1,15 @@
-import { useRef, useState } from 'react';
-import { ArrowRight, Check, Eye, EyeOff, Loader2, LockKeyhole, Mail } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Check, Eye, EyeOff, Loader2, LockKeyhole, Mail, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { TanookiBrand } from '@/components/TanookiBrand';
 
-export function AuthScreen() {
+export function AuthScreen({ onClose }: { onClose?: () => void } = {}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    return () => element?.close();
+  }, []);
   const { signIn, signUp } = useAuth();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
@@ -45,7 +51,7 @@ export function AuthScreen() {
     }
   };
 
-  return (
+  const form = (
     <main className="tanooki-auth">
       <section className="tanooki-auth-brand" aria-label="Tanooki">
         <TanookiBrand />
@@ -109,4 +115,16 @@ export function AuthScreen() {
       </section>
     </main>
   );
+
+  return onClose ? (
+    <dialog ref={dialog} className="tanooki-guest-auth" aria-labelledby="auth-heading" onCancel={event => {
+      event.preventDefault();
+      if (!submitting.current) onClose();
+    }}>
+      <button type="button" className="tanooki-icon-button tanooki-guest-auth-close" aria-label="Đóng" onClick={onClose} disabled={busy}>
+        <X size={22} aria-hidden="true" />
+      </button>
+      {form}
+    </dialog>
+  ) : form;
 }

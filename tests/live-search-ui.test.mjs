@@ -32,7 +32,7 @@ test('mobile Search keeps recent queries local, preserves the existing note-open
   assert.match(noteList, /onOpen=\{\(\) => onSelectNote\(note\.id\)\}/);
   assert.match(noteList, /Cập nhật trong 7 ngày/);
   assert.match(noteList, /Không tìm thấy ghi chú/);
-  assert.match(app, /searchAccountId=\{user\?\.id \?\? null\}/);
+  assert.match(app, /searchAccountId=\{workspaceId\}/);
   assert.match(recentSearches, /RECENT_SEARCH_LIMIT = 8/);
   assert.match(recentSearches, /toLocaleLowerCase\(\)/);
 });

@@ -42,6 +42,7 @@ import {
 } from 'lucide-react';
 import type { Note, Folder, Attachment } from '@/types';
 import { useToast } from '@/contexts/ToastContext';
+import { downloadLocalFile, GUEST_FILE_LIMIT, readLocalFile } from '@/lib/readLocalFile';
 import { isAcceptedImageType, uploadNoteImage, deleteNoteImage } from '@/lib/images';
 import { formatFileSize, getFileIcon, refreshAttachmentUrl } from '@/lib/attachments';
 import { extractTags } from '@/lib/utils';
@@ -125,6 +126,7 @@ function withLayout(html: string, layout: AttachmentLayout): string {
 
 interface NoteEditorProps {
   note: Note | null;
+  guest?: boolean;
   folders: Folder[];
   attachments: Attachment[];
   onUpdate: (id: string, title: string, content: string) => void;
@@ -152,6 +154,7 @@ interface NoteEditorProps {
 
 export function NoteEditor({
   note,
+  guest = false,
   folders,
   attachments,
   onUpdate,
@@ -219,6 +222,7 @@ export function NoteEditor({
   const viewerTouchDistance = useRef<number | null>(null);
   const viewerStartScale = useRef(1);
   const uploading = uploadsInProgress > 0;
+  const uploadStatus = guest ? `Đang lưu ${uploadsInProgress} tệp…` : `Đang tải ${uploadsInProgress} tệp lên…`;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const mobileAttachmentInputRef = useRef<HTMLInputElement>(null);
@@ -1454,14 +1458,21 @@ export function NoteEditor({
       toast('Chỉ hỗ trợ ảnh JPG, PNG, GIF và WEBP');
       return;
     }
+    if (guest && file.size > GUEST_FILE_LIMIT) {
+      toast('Ảnh trong chế độ khách tối đa 5 MB.');
+      return;
+    }
     onNoteMeaningful(note.id);
     setUploadsInProgress((count) => count + 1);
     try {
       const uploadNoteId = note.id;
-      const { url, path } = await uploadNoteImage(uploadNoteId, file);
+      const { url, path } = guest ? {
+        url: await readLocalFile(file),
+        path: null,
+      } : await uploadNoteImage(uploadNoteId, file);
       // An abandoned upload should not leave an orphaned storage object.
       if (activeNoteId.current !== uploadNoteId) {
-        await deleteNoteImage(path);
+        if (path) await deleteNoteImage(path);
         return;
       }
       const img = document.createElement('img');
@@ -1498,6 +1509,10 @@ export function NoteEditor({
 
   const handleFileUpload = async (file: File) => {
     if (!note) return;
+    if (guest && file.size > GUEST_FILE_LIMIT) {
+      toast('Tệp trong chế độ khách tối đa 5 MB.');
+      return;
+    }
     onNoteMeaningful(note.id);
     setUploadsInProgress((count) => count + 1);
     try {
@@ -1571,6 +1586,10 @@ export function NoteEditor({
   };
 
   const handleOpenAttachment = async (attachment: Attachment) => {
+    if (guest && attachment.url) {
+      downloadLocalFile(attachment.url, attachment.name);
+      return;
+    }
     let url = attachment.url;
     if (!url) {
       url = await refreshAttachmentUrl(attachment.storagePath);
@@ -1606,7 +1625,8 @@ export function NoteEditor({
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return;
       // Signed URLs remain a safe browser-native fallback when file sharing is unavailable.
-      window.open(url, '_blank', 'noopener,noreferrer');
+      if (guest) await handleOpenAttachment(attachment);
+      else window.open(url, '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -1918,7 +1938,7 @@ export function NoteEditor({
               <button type="button" className="tanooki-editor-format-button" aria-label="Vẽ / Markup" title="Vẽ / Markup" onPointerDown={(event) => { event.preventDefault(); rememberCaret(); }} onClick={(event) => { rememberCaret(); setDrawingOpen(true); event.currentTarget.closest('details')?.removeAttribute('open'); }}><PenTool size={17} aria-hidden="true" /></button>
             </div>
           </details>
-          {uploading && <span className="tanooki-editor-upload-status" role="status" aria-live="polite"><Loader2 size={14} className="animate-spin" aria-hidden="true" />Đang tải {uploadsInProgress} tệp lên…</span>}
+          {uploading && <span className="tanooki-editor-upload-status" role="status" aria-live="polite"><Loader2 size={14} className="animate-spin" aria-hidden="true" />{uploadStatus}</span>}
         </div>
       </nav>}
 
@@ -2200,7 +2220,7 @@ export function NoteEditor({
         })}
       </>}
 
-      {!desktopPresentation && uploading && <div className="tanooki-mobile-upload-status" role="status" aria-live="polite"><Loader2 size={15} className="animate-spin" />Đang tải {uploadsInProgress} tệp lên…</div>}
+      {!desktopPresentation && uploading && <div className="tanooki-mobile-upload-status" role="status" aria-live="polite"><Loader2 size={15} className="animate-spin" />{uploadStatus}</div>}
       {!desktopPresentation && <MobileFormattingSheet open={mobileSheet === 'formatting'} activeActions={activeFormatting} onBeforeFormat={rememberCaret} onClose={() => {
         setMobileSheet(null);
         window.requestAnimationFrame(() => restoreEditorSelection());
@@ -2341,7 +2361,7 @@ function AttachmentItem({
           {attachment.name}
         </div>
         <div className="text-xs text-tertiary" style={{ color: 'var(--text-tertiary)' }}>
-          {fileType} · {formatFileSize(attachment.size)} · Đã tải lên
+          {fileType} · {formatFileSize(attachment.size)} · {attachment.url?.startsWith('data:') ? 'Đã lưu trên thiết bị' : 'Đã tải lên'}
         </div>
       </button>
       <button

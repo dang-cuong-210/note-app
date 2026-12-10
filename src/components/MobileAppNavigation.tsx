@@ -28,7 +28,7 @@ export function MobileBottomNav({ active, onHome, onSearch, onNew, onFolders, on
 
 interface MobileMoreViewProps {
   onNavigate: (view: ViewType) => void;
-  onSignOut: () => void;
+  onSignOut?: () => void;
 }
 
 export function MobileMoreView({ onNavigate, onSignOut }: MobileMoreViewProps) {
@@ -44,7 +44,7 @@ export function MobileMoreView({ onNavigate, onSignOut }: MobileMoreViewProps) {
     <header className="tanooki-mobile-page-heading"><h1>Thêm</h1><p>Các mục và cài đặt của Tanooki.</p></header>
     <div className="tanooki-mobile-more-list">
       {items.map(({ label, icon: Icon, action }) => <button key={label} type="button" onClick={action}><Icon size={20} aria-hidden="true" /><span>{label}</span><span className="tanooki-mobile-more-chevron">›</span></button>)}
-      <button type="button" className="is-danger" onClick={onSignOut}><LogOut size={20} aria-hidden="true" /><span>Đăng xuất</span><span className="tanooki-mobile-more-chevron">›</span></button>
+      {onSignOut && <button type="button" className="is-danger" onClick={onSignOut}><LogOut size={20} aria-hidden="true" /><span>Đăng xuất</span><span className="tanooki-mobile-more-chevron">›</span></button>}
     </div>
   </div>;
 }

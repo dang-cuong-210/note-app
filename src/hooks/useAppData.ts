@@ -237,8 +237,11 @@ export function useAppData(userId: string | null) {
 
   // Load settings from local storage (settings stay local — they're device-specific)
   useEffect(() => {
+    if (!userId) return;
+    let active = true;
     (async () => {
       const s = await localDb.getSettings();
+      if (!active) return;
       const finalSettings = s ?? DEFAULT_SETTINGS;
       setSettings(finalSettings);
       applyTheme(finalSettings.theme);
@@ -253,8 +256,8 @@ export function useAppData(userId: string | null) {
       });
     };
     mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
+    return () => { active = false; mq.removeEventListener('change', handler); };
+  }, [userId]);
 
   // Online/offline tracking
   useEffect(() => {

@@ -44,7 +44,7 @@ test('attachment sharing prefers native file sharing and falls back to a browser
 });
 
 test('uploads expose in-progress, completed and failed feedback without blocking editing', () => {
-  assert.match(editor, /Đang tải \{uploadsInProgress\} tệp lên/);
+  assert.match(editor, /Đang tải \$\{uploadsInProgress\} tệp lên/);
   assert.match(editor, /toast\(`Đã đính kèm \$\{file\.name\}`\)/);
   assert.match(editor, /toast\('Không thể đính kèm tệp'\)/);
   assert.match(editor, /className="tanooki-mobile-upload-status" role="status" aria-live="polite"/);

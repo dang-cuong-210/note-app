@@ -1,3 +1,4 @@
+import { downloadLocalFile } from '@/lib/readLocalFile';
 import { useState, useRef, useEffect, useLayoutEffect, useMemo, type FormEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import {
   Pin,
@@ -672,11 +673,15 @@ export function NoteList({
           filter={desktopAttachmentFilter}
           onFilterChange={setDesktopAttachmentFilter}
           onOpenNote={(id) => { setDesktopAttachmentsOpen(false); onSelectNote(id); }}
-          onOpenImage={(url) => { window.open(url, '_blank', 'noopener,noreferrer'); }}
+          onOpenImage={(url) => {
+            if (url.startsWith('data:image/')) downloadLocalFile(url, 'tanooki-image');
+            else window.open(url, '_blank', 'noopener,noreferrer');
+          }}
           onOpenAttachment={async (attachment) => {
             try {
               const url = attachment.url || await refreshAttachmentUrl(attachment.storagePath);
-              if (url) window.open(url, '_blank', 'noopener,noreferrer');
+              if (url?.startsWith('data:')) downloadLocalFile(url, attachment.name);
+              else if (url) window.open(url, '_blank', 'noopener,noreferrer');
               else toast('Không thể mở tệp');
             } catch { toast('Không thể mở tệp'); }
           }}

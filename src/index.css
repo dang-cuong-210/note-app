@@ -1880,3 +1880,37 @@ input[data-global-search]:focus-visible {
     .tanooki-habit-reminder-controls > button { flex: 1; }
   }
 }
+
+.tanooki-app-shell[data-guest] { flex-direction: column; }
+.tanooki-guest-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .75rem;
+  padding: env(safe-area-inset-top, 0px) 1rem 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: .8125rem;
+}
+.tanooki-guest-bar > span { margin-inline-end: auto; }
+.tanooki-guest-bar button { flex-shrink: 0; min-height: 44px; }
+.tanooki-guest-auth {
+  position: fixed;
+  inset: 0;
+  width: min(100%, 560px);
+  max-height: 95dvh;
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--bg);
+  color: var(--text);
+}
+.tanooki-guest-auth::backdrop { background: rgb(0 0 0 / .48); }
+.tanooki-guest-auth .tanooki-auth { display: block; min-height: auto; background: var(--bg); }
+.tanooki-guest-auth .tanooki-auth-brand { display: none; }
+.tanooki-guest-auth .tanooki-auth-panel { display: block; padding: 2.75rem 1.25rem 1.5rem; }
+.tanooki-guest-auth .tanooki-auth-card { padding: 0; border: 0; box-shadow: none; }
+.tanooki-guest-auth-close { position: absolute; top: .375rem; right: .5rem; }
