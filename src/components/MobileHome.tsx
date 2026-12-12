@@ -192,6 +192,8 @@ export function MobileFoldersView({ workspaceId, folders, notes, onOpenFolder, o
   </div>;
 }
 
+const stickerChoices = ['⭐','🌙','🍁','🌸','🐾','🎨','📚','❤️'];
+type CoverSticker = { id: string; symbol: string; x: number; y: number; rotation: number; size: number };
 const notebookColors = ['#925044', '#526b58', '#59647c', '#806344', '#744e78', '#356d72', '#a86b36', '#454545'];
 export function NotebookCard({ workspaceId, folder, index, count, onClick }: { workspaceId: string; folder: FolderRecord; index: number; count: number; onClick: () => void }) {
   const storageKey = 'tanooki:notebook-cover:' + encodeURIComponent(workspaceId) + ':' + encodeURIComponent(folder.id);
@@ -199,11 +201,18 @@ export function NotebookCard({ workspaceId, folder, index, count, onClick }: { w
   const readCover = (suffix: string) => { try { return localStorage.getItem(storageKey + suffix) || ''; } catch { return ''; } };
   const [coverTitle, setCoverTitle] = useState(() => readCover(':title'));
   const [coverImage, setCoverImage] = useState(() => readCover(':image'));
+  const [stickers, setStickers] = useState<CoverSticker[]>(() => {
+    try { const value = JSON.parse(readCover(':stickers') || '[]'); return Array.isArray(value) ? value.filter((v: CoverSticker) => v && stickerChoices.includes(v.symbol) && typeof v.id === 'string' && [v.x,v.y,v.rotation,v.size].every(Number.isFinite)).slice(0,12) : []; } catch { return []; }
+  });
+  const [selected, setSelected] = useState<string | null>(null);
+  const saveStickers = (next: CoverSticker[]) => { try { localStorage.setItem(storageKey + ':stickers', JSON.stringify(next)); setStickers(next); setError(false); } catch { setError(true); } };
+  const updateSticker = (id: string, patch: Partial<CoverSticker>) => saveStickers(stickers.map(item => item.id === id ? { ...item, ...patch } : item));
+  const activeSticker = stickers.find(item => item.id === selected);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState(false);
   return <div className="min-w-0 flex flex-col gap-2">
     <button type="button" className="min-w-0 flex flex-col gap-2 text-left rounded-lg" data-mobile-context-kind="folder" data-mobile-context-id={folder.id} data-mobile-context-title={folder.name} data-mobile-context-detail={`${count} ghi chú`} onClick={onClick} aria-label={folder.name}>
-      <span className="relative flex w-full aspect-[3/4] items-center justify-center overflow-hidden rounded-r-lg rounded-l-sm shadow-md p-5" style={{ backgroundColor: color, backgroundImage: coverImage ? 'url(' + coverImage + ')' : undefined, backgroundSize: 'cover', backgroundPosition: 'center', color: '#fff8ed', borderLeft: '9px solid rgba(0,0,0,.18)' }}><span className="w-full border border-white/40 rounded p-3 text-center break-words line-clamp-4" style={{ backgroundColor: coverImage ? "rgba(0,0,0,.55)" : undefined }}>{coverTitle || folder.name}</span></span>
+      <span className="relative flex w-full aspect-[3/4] items-center justify-center overflow-hidden rounded-r-lg rounded-l-sm shadow-md p-5" style={{ backgroundColor: color, backgroundImage: coverImage ? 'url(' + coverImage + ')' : undefined, backgroundSize: 'cover', backgroundPosition: 'center', color: '#fff8ed', borderLeft: '9px solid rgba(0,0,0,.18)' }}><span className="w-full border border-white/40 rounded p-3 text-center break-words line-clamp-4" style={{ backgroundColor: coverImage ? "rgba(0,0,0,.55)" : undefined }}>{coverTitle || folder.name}</span>{stickers.map(item => <span key={item.id} aria-hidden="true" className="absolute pointer-events-none" style={{ left: item.x + "%", top: item.y + "%", fontSize: item.size, transform: "translate(-50%, -50%) rotate(" + item.rotation + "deg)" }}>{item.symbol}</span>)}</span>
       <strong className="truncate w-full">{folder.name}</strong><small style={{ color: 'var(--text-secondary)' }}>{count} ghi chú</small>
     </button>
     <button type="button" className="text-xs p-2 text-left" aria-expanded={editing} onClick={() => setEditing(v => !v)}>Chỉnh sửa bìa</button>
@@ -213,6 +222,15 @@ export function NotebookCard({ workspaceId, folder, index, count, onClick }: { w
       <label className="text-xs">Ảnh bìa<input className="w-full text-xs" type="file" accept="image/png,image/jpeg,image/webp" onChange={event => { const file = event.target.files?.[0]; if (!file) return; if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 500000) { setError(true); return; } const reader = new FileReader(); reader.onerror = () => setError(true); reader.onload = () => { if (typeof reader.result !== 'string') return; try { localStorage.setItem(storageKey + ':image', reader.result); setCoverImage(reader.result); setError(false); } catch { setError(true); } }; reader.readAsDataURL(file); }} /></label>
       <small>PNG, JPG, WebP · tối đa 500 KB</small>
       {coverImage && <button type="button" className="text-xs text-left" onClick={() => { try { localStorage.removeItem(storageKey + ':image'); setCoverImage(''); setError(false); } catch { setError(true); } }}>Xóa ảnh bìa</button>}
+    </div>}
+    {editing && <div className="flex flex-col gap-2">
+      <span className="text-xs font-semibold">Sticker</span>
+      <div className="grid grid-cols-4 gap-1">{stickerChoices.map(symbol => <button type="button" key={symbol} disabled={stickers.length >= 12} aria-label={'Thêm sticker ' + symbol} className="border rounded p-2" onClick={() => { const id = crypto.randomUUID(); saveStickers([...stickers, { id, symbol, x: 50, y: 25, rotation: 0, size: 28 }]); setSelected(id); }}>{symbol}</button>)}</div>
+      <div className="flex flex-wrap gap-1">{stickers.map(item => <button type="button" key={item.id} aria-pressed={selected === item.id} className="border rounded p-2" onClick={() => setSelected(item.id)}>{item.symbol}</button>)}</div>
+      {activeSticker && <div className="flex flex-col gap-1">
+        {([{ key: 'x', label: 'Ngang', min: 10, max: 90 }, { key: 'y', label: 'Dọc', min: 10, max: 90 }, { key: 'rotation', label: 'Xoay', min: -180, max: 180 }, { key: 'size', label: 'Kích thước', min: 16, max: 56 }] as const).map(control => <label key={control.key} className="text-xs">{control.label}<input className="w-full" type="range" min={control.min} max={control.max} value={activeSticker[control.key]} onChange={event => updateSticker(activeSticker.id, { [control.key]: Number(event.target.value) })} /></label>)}
+        <button type="button" className="text-xs text-left" onClick={() => { saveStickers(stickers.filter(item => item.id !== activeSticker.id)); setSelected(null); }}>Xóa sticker</button>
+      </div>}
     </div>}
     {error && <small role="alert">Không thể lưu bìa. Kiểm tra định dạng, kích thước ảnh hoặc dung lượng thiết bị.</small>}
   </div>;
