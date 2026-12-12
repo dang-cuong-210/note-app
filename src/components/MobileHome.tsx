@@ -193,7 +193,7 @@ export function MobileFoldersView({ workspaceId, folders, notes, onOpenFolder, o
 }
 
 const notebookColors = ['#925044', '#526b58', '#59647c', '#806344', '#744e78', '#356d72', '#a86b36', '#454545'];
-function NotebookCard({ workspaceId, folder, index, count, onClick }: { workspaceId: string; folder: FolderRecord; index: number; count: number; onClick: () => void }) {
+export function NotebookCard({ workspaceId, folder, index, count, onClick }: { workspaceId: string; folder: FolderRecord; index: number; count: number; onClick: () => void }) {
   const storageKey = 'tanooki:notebook-cover:' + encodeURIComponent(workspaceId) + ':' + encodeURIComponent(folder.id);
   const [color, setColor] = useState(() => { try { const saved = localStorage.getItem(storageKey); return saved && notebookColors.includes(saved) ? saved : notebookColors[index % 4]; } catch { return notebookColors[index % 4]; } });
   const readCover = (suffix: string) => { try { return localStorage.getItem(storageKey + suffix) || ''; } catch { return ''; } };
