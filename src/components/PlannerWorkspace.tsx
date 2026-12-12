@@ -7,6 +7,9 @@ import {
 import { TanookiMark } from '@/components/TanookiBrand';
 import { usePlannerData } from '@/features/planner/usePlannerData';
 import { PlannerKanbanBoard } from '@/components/PlannerKanbanBoard';
+import { PlannerTaskNotes } from '@/components/PlannerTaskNotes';
+import { PlannerAIAssistant } from '@/components/PlannerAIAssistant';
+import type { Note } from '@/types';
 import { PlannerMindMap } from '@/components/PlannerMindMap';
 import { PlannerCalendarView, PlannerTimelineView } from '@/components/PlannerScheduleViews';
 import { offsetPlannerMonth, validatePlannerDateRange } from '@/features/planner/calendarModel.mjs';
@@ -20,6 +23,10 @@ import type { PlannerTask, PlannerTaskPriority, PlannerTaskStatus } from '@/feat
 interface PlannerWorkspaceProps {
   userId: string | null;
   onBackToHome: () => void;
+  notes: Note[];
+  onOpenNote: (id: string) => void;
+  initialProjectId?: string | null;
+  onProjectChange?: (id: string | null) => void;
 }
 type TaskDraft = { title: string; description: string; start_date: string; due_date: string; priority: PlannerTaskPriority };
 const emptyTask = (): TaskDraft => ({ title: '', description: '', start_date: '', due_date: '', priority: 'normal' });
@@ -72,9 +79,9 @@ function TaskCard({ task, busy, onStatus, onEdit, onDelete }: {
   </article>;
 }
 
-export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps) {
+export function PlannerWorkspace({ userId, onBackToHome, notes, onOpenNote, initialProjectId = null, onProjectChange }: PlannerWorkspaceProps) {
   const planner = usePlannerData(userId);
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(initialProjectId);
   const [creatingProject, setCreatingProject] = useState(false);
   const [projectName, setProjectName] = useState('');
   const [projectDescription, setProjectDescription] = useState('');
@@ -103,6 +110,7 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
   const clearFormError = () => setFormError(null);
   const openProject = (id: string) => {
     setSelectedProjectId(id);
+    onProjectChange?.(id);
     setProjectEditing(false);
     setCreatingTask(false);
     setEditingTaskId(null);
@@ -115,6 +123,7 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
   };
   const closeProject = () => {
     setSelectedProjectId(null);
+    onProjectChange?.(null);
     setProjectEditing(false);
     setCreatingTask(false);
     setEditingTaskId(null);
@@ -273,6 +282,11 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
           <div><strong>{projectTasks.filter(t => t.status === 'doing').length}</strong><span>Đang thực hiện</span></div>
           <div><strong>{projectTasks.filter(t => t.status !== 'done' && t.due_date && t.due_date < today).length}</strong><span>Đã quá hạn</span></div>
         </div>
+        <PlannerAIAssistant
+          project={selected} tasks={projectTasks} busy={planner.saving}
+          readonly={selected.status === 'archived'}
+          onImport={planner.createTasks}
+        />
         <div className="tanooki-planner-tasks-bar">
           <div><h3>Công việc <span>{projectTasks.length}</span></h3><p>Nhấn vào trạng thái để cập nhật tiến độ.</p></div>
           <button type="button" className="tanooki-planner-primary" disabled={selected.status === 'archived'} onClick={() => startTask()}><Plus size={17} /> Thêm việc</button>
@@ -290,6 +304,10 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
               <option value="low">Thấp</option><option value="normal">Bình thường</option><option value="high">Cao</option>
             </select></label>
           </div>
+          {editingTaskId && <PlannerTaskNotes taskId={editingTaskId} notes={notes} links={planner.links} guest={planner.guest}
+            busy={planner.saving} readonly={selected.status === 'archived'}
+            onLink={planner.linkNote} onUnlink={planner.unlinkNote} onOpenNote={onOpenNote} />}
+          {!editingTaskId && <p className="tanooki-planner-notes-tip">Sau khi tạo công việc, chọn Sửa để gắn ghi chú có sẵn.</p>}
           {formError && <p role="alert" className="tanooki-planner-form-error">{formError}</p>}
           <div className="tanooki-planner-form-actions"><button type="submit" disabled={planner.saving} className="tanooki-planner-primary">{planner.saving ? 'Đang lưu…' : 'Lưu công việc'}</button><button type="button" disabled={planner.saving} onClick={cancelTask}>Hủy</button></div>
         </form>}
