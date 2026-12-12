@@ -677,8 +677,7 @@ function Workspace() {
         {showHabits && user ? (
           <HabitTrackerDashboard userId={user.id} onBackToHome={openMobileHome} initialHabitId={pushHabitId} />
         ) : showHome ? (
-          <TanookiDashboard
-            notes={data.notes}
+          <TanookiDashboard workspaceId={workspaceId}             notes={data.notes}
             folders={data.folders}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
