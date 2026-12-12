@@ -74,6 +74,7 @@ for(const file of [
   '20261212051300_planner_mindmap_graph.sql',
   '20261212052135_planner_timeline_calendar.sql',
   '20261212091906_planner_note_links.sql',
+  '20261212091946_planner_note_links_minimal_grants.sql',
 ]){
   await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
 }
@@ -95,6 +96,7 @@ test('Planner note links enforce same-user task and note foreign keys plus RLS',
     await db.query('insert into public.notes(id,user_id,title) values ($1,$2,$3)',[noteId,owner,'My note']);
     await db.query('insert into public.planner_note_links(task_id,note_id,user_id) values ($1,$2,$3)',[taskId,noteId,owner]);
     assert.equal((await db.query('select * from public.planner_note_links')).rowCount,1);
+    assert.equal((await db.query("select has_table_privilege('authenticated','public.planner_note_links','UPDATE') as can_update")).rows[0].can_update,false);
     await assert.rejects(db.query('insert into public.planner_note_links(task_id,note_id,user_id) values($1,$2,$3)',[taskId,noteId,owner]),/planner_note_links_pkey/);
   });
   await asUser(stranger,async()=>{
