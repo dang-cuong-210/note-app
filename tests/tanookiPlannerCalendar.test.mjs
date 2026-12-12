@@ -133,13 +133,13 @@ test('adding start_date preserves existing tasks, RLS and the graph schema', asy
   });
   await runMigration('20261212090000_planner_timeline_calendar.sql');
   await asUser(owner,async()=>{
-    const original=await db.query('select start_date,due_date,title,map_x,parent_task_id from public.planner_tasks where id=$1',[rowId]);
+    const original=await db.query('select start_date::text as start_date,due_date::text as due_date,title,map_x,parent_task_id from public.planner_tasks where id=$1',[rowId]);
     assert.equal(original.rows[0].start_date,null);
     assert.equal(original.rows[0].title,'Existing task');
     assert.equal(original.rows[0].due_date,'2026-12-23');
     assert.equal(original.rows[0].parent_task_id,null);
     await db.query('update public.planner_tasks set start_date=$1::date where id=$2',['2026-12-12',rowId]);
-    const read=await db.query('select start_date from public.planner_tasks where id=$1',[rowId]);
+    const read=await db.query('select start_date::text as start_date from public.planner_tasks where id=$1',[rowId]);
     assert.equal(read.rows[0].start_date,'2026-12-12');
     await assert.rejects(db.query('update public.planner_tasks set start_date=$1::date where id=$2',['2027-01-01',rowId]),/planner_tasks_date_range_valid/);
     await db.query('update public.planner_tasks set start_date=null where id=$1',[rowId]);
