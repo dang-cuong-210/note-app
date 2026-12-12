@@ -2113,3 +2113,15 @@ input[data-global-search]:focus-visible {
     }
   }
 }
+
+@layer components {
+  .tanooki-notebook-editor-advanced { border-top: 1px solid var(--border); padding-top: 7px; }
+  .tanooki-notebook-editor-advanced summary {
+    min-height: 36px; padding: 8px 0; color: var(--text-secondary);
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .tanooki-notebook-editor-advanced > label {
+    display: flex; flex-direction: column; gap: 3px;
+    padding: 3px 0; color: var(--text-secondary); font-size: 12px;
+  }
+}
