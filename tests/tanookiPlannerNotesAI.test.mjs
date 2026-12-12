@@ -73,7 +73,7 @@ for(const file of [
   '20261212050407_tanooki_planner_foundation.sql',
   '20261212051300_planner_mindmap_graph.sql',
   '20261212052135_planner_timeline_calendar.sql',
-  '20261212095000_planner_note_links.sql',
+  '20261212091906_planner_note_links.sql',
 ]){
   await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
 }
