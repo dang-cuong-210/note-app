@@ -196,15 +196,24 @@ const notebookColors = ['#925044', '#526b58', '#59647c', '#806344', '#744e78', '
 function NotebookCard({ workspaceId, folder, index, count, onClick }: { workspaceId: string; folder: FolderRecord; index: number; count: number; onClick: () => void }) {
   const storageKey = 'tanooki:notebook-cover:' + encodeURIComponent(workspaceId) + ':' + encodeURIComponent(folder.id);
   const [color, setColor] = useState(() => { try { const saved = localStorage.getItem(storageKey); return saved && notebookColors.includes(saved) ? saved : notebookColors[index % 4]; } catch { return notebookColors[index % 4]; } });
+  const readCover = (suffix: string) => { try { return localStorage.getItem(storageKey + suffix) || ''; } catch { return ''; } };
+  const [coverTitle, setCoverTitle] = useState(() => readCover(':title'));
+  const [coverImage, setCoverImage] = useState(() => readCover(':image'));
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState(false);
   return <div className="min-w-0 flex flex-col gap-2">
     <button type="button" className="min-w-0 flex flex-col gap-2 text-left rounded-lg" data-mobile-context-kind="folder" data-mobile-context-id={folder.id} data-mobile-context-title={folder.name} data-mobile-context-detail={`${count} ghi chú`} onClick={onClick} aria-label={folder.name}>
-      <span className="relative flex w-full aspect-[3/4] items-center justify-center overflow-hidden rounded-r-lg rounded-l-sm shadow-md p-5" style={{ backgroundColor: color, color: '#fff8ed', borderLeft: '9px solid rgba(0,0,0,.18)' }}><span className="w-full border border-white/40 rounded p-3 text-center break-words line-clamp-4">{folder.name}</span></span>
+      <span className="relative flex w-full aspect-[3/4] items-center justify-center overflow-hidden rounded-r-lg rounded-l-sm shadow-md p-5" style={{ backgroundColor: color, backgroundImage: coverImage ? 'url(' + coverImage + ')' : undefined, backgroundSize: 'cover', backgroundPosition: 'center', color: '#fff8ed', borderLeft: '9px solid rgba(0,0,0,.18)' }}><span className="w-full border border-white/40 rounded p-3 text-center break-words line-clamp-4" style={{ backgroundColor: coverImage ? "rgba(0,0,0,.55)" : undefined }}>{coverTitle || folder.name}</span></span>
       <strong className="truncate w-full">{folder.name}</strong><small style={{ color: 'var(--text-secondary)' }}>{count} ghi chú</small>
     </button>
-    <button type="button" className="text-xs p-2 text-left" aria-expanded={editing} onClick={() => setEditing(v => !v)}>Đổi màu bìa</button>
+    <button type="button" className="text-xs p-2 text-left" aria-expanded={editing} onClick={() => setEditing(v => !v)}>Chỉnh sửa bìa</button>
     {editing && <div className="grid grid-cols-4 gap-2">{notebookColors.map(value => <button type="button" key={value} aria-label={'Màu ' + value} aria-pressed={color === value} className="rounded-full h-9 border" style={{ backgroundColor: value, outline: color === value ? '2px solid currentColor' : undefined }} onClick={() => { try { localStorage.setItem(storageKey, value); setColor(value); setError(false); } catch { setError(true); } }} />)}</div>}
-    {error && <small role="alert">Không thể lưu màu bìa trên thiết bị.</small>}
+    {editing && <div className="flex flex-col gap-2">
+      <label className="text-xs">Tiêu đề bìa<input className="w-full border rounded p-2 bg-transparent" maxLength={80} value={coverTitle} placeholder={folder.name} onChange={event => { const value = event.target.value; try { localStorage.setItem(storageKey + ':title', value); setCoverTitle(value); setError(false); } catch { setError(true); } }} /></label>
+      <label className="text-xs">Ảnh bìa<input className="w-full text-xs" type="file" accept="image/png,image/jpeg,image/webp" onChange={event => { const file = event.target.files?.[0]; if (!file) return; if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 500000) { setError(true); return; } const reader = new FileReader(); reader.onerror = () => setError(true); reader.onload = () => { if (typeof reader.result !== 'string') return; try { localStorage.setItem(storageKey + ':image', reader.result); setCoverImage(reader.result); setError(false); } catch { setError(true); } }; reader.readAsDataURL(file); }} /></label>
+      <small>PNG, JPG, WebP · tối đa 500 KB</small>
+      {coverImage && <button type="button" className="text-xs text-left" onClick={() => { try { localStorage.removeItem(storageKey + ':image'); setCoverImage(''); setError(false); } catch { setError(true); } }}>Xóa ảnh bìa</button>}
+    </div>}
+    {error && <small role="alert">Không thể lưu bìa. Kiểm tra định dạng, kích thước ảnh hoặc dung lượng thiết bị.</small>}
   </div>;
 }
