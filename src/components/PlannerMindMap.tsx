@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { CalendarDays, Grip, Link2, Pencil, Plus, Unlink, ZoomIn, ZoomOut } from 'lucide-react';
+import { Grip, Link2, Pencil, Plus, Unlink, ZoomIn, ZoomOut } from 'lucide-react';
 import { getPlannerMapLayout, mayParentPlannerTask, clampMapCoordinate } from '@/features/planner/graphModel.mjs';
 import { getPlannerDeadlineLabel } from '@/features/planner/plannerModel.mjs';
 import type { PlannerProject, PlannerTask } from '@/features/planner/types';
