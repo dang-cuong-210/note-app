@@ -132,6 +132,7 @@ export function usePlannerData(userId: string | null) {
       title: input.title.trim(), description: input.description.trim(),
       due_date: input.due_date || null, status: 'todo', priority: input.priority,
       sort_order: tasks.filter(t => t.project_id === input.project_id).length,
+      parent_task_id: input.parent_task_id ?? null, map_x: null, map_y: null,
       created_at: time, updated_at: time,
     };
     return mutate(async () => {
@@ -143,7 +144,7 @@ export function usePlannerData(userId: string | null) {
     });
   };
 
-  const updateTask = (id: string, patch: Partial<Pick<PlannerTask, 'title' | 'description' | 'due_date' | 'priority' | 'status' | 'sort_order'>>) => mutate(async () => {
+  const updateTask = (id: string, patch: Partial<Pick<PlannerTask, 'title' | 'description' | 'due_date' | 'priority' | 'status' | 'sort_order' | 'parent_task_id' | 'map_x' | 'map_y'>>) => mutate(async () => {
     if (userId) {
       const { data, error: saveError } = await supabase.from('planner_tasks')
         .update(patch).eq('id', id).eq('user_id', userId).select('*').single();
@@ -157,7 +158,7 @@ export function usePlannerData(userId: string | null) {
       const { error: saveError } = await supabase.from('planner_tasks').delete().eq('id', id).eq('user_id', userId);
       if (saveError) throw saveError;
     }
-    setTasks(current => current.filter(t => t.id !== id));
+    setTasks(current => current.filter(t => t.id !== id).map(t => t.parent_task_id === id ? { ...t, parent_task_id: null } : t));
   });
 
   const changeTaskStatus = (id: string, status: PlannerTaskStatus) => updateTask(id, { status });
