@@ -12,6 +12,7 @@ import { LiveSearchResults } from '@/components/LiveSearchResults';
 import { getFolderDisplayPath, getFolderHierarchy } from '@/lib/folderHierarchy.js';
 
 interface MobileHomeProps {
+  workspaceId: string;
   notes: Note[];
   folders: FolderRecord[];
   searchQuery: string;
@@ -30,7 +31,7 @@ interface MobileHomeProps {
   onDeleteFolder: (id: string) => void;
 }
 
-export function MobileHome({ notes, folders, searchQuery, onSearchChange, onSearchSubmit, onOpenNote, onOpenView, onOpenFolder, onAddFolder, onTogglePin, onTrash, onDuplicate, onArchive, onMove, onRenameFolder, onDeleteFolder }: MobileHomeProps) {
+export function MobileHome({ workspaceId, notes, folders, searchQuery, onSearchChange, onSearchSubmit, onOpenNote, onOpenView, onOpenFolder, onAddFolder, onTogglePin, onTrash, onDuplicate, onArchive, onMove, onRenameFolder, onDeleteFolder }: MobileHomeProps) {
   const [createFolderOpen, setCreateFolderOpen] = useState(false);
   const [contextTarget, setContextTarget] = useState<MobileContextTarget | null>(null);
   const [contextClosing, setContextClosing] = useState(false);
@@ -101,7 +102,7 @@ export function MobileHome({ notes, folders, searchQuery, onSearchChange, onSear
             <button type="button" onClick={() => setCreateFolderOpen(true)} aria-label="Thêm sổ tay"><Plus size={20} aria-hidden="true" /></button>
           </div>
           {folders.length > 0 ? <div className="grid grid-cols-2 gap-4">
-            {folderHierarchy.filter(({ depth }) => depth === 0).map(({ folder }, index) => <NotebookCard key={folder.id} folder={folder} index={index} count={getMobileHomeFolderCount(notes, folder.id)} onClick={() => onOpenFolder(folder.id)} />)}
+            {folderHierarchy.filter(({ depth }) => depth === 0).map(({ folder }, index) => <NotebookCard workspaceId={workspaceId} key={`${workspaceId}:${folder.id}`} folder={folder} index={index} count={getMobileHomeFolderCount(notes, folder.id)} onClick={() => onOpenFolder(folder.id)} />)}
           </div> : <p className="tanooki-mobile-home-empty-folders">Chưa có sổ tay nào.</p>}
         </section>
 
@@ -150,7 +151,7 @@ function HomeViewRow({ icon: Icon, label, count, iconClass, onClick }: { icon: L
   </button>;
 }
 
-export function MobileFoldersView({ folders, notes, onOpenFolder, onAddFolder, onRenameFolder, onDeleteFolder }: { folders: FolderRecord[]; notes: Note[]; onOpenFolder: (id: string) => void; onAddFolder: (name: string) => void; onRenameFolder: (id: string, name: string) => void; onDeleteFolder: (id: string) => void }) {
+export function MobileFoldersView({ workspaceId, folders, notes, onOpenFolder, onAddFolder, onRenameFolder, onDeleteFolder }: { workspaceId: string; folders: FolderRecord[]; notes: Note[]; onOpenFolder: (id: string) => void; onAddFolder: (name: string) => void; onRenameFolder: (id: string, name: string) => void; onDeleteFolder: (id: string) => void }) {
   const [createOpen, setCreateOpen] = useState(false);
   const [contextTarget, setContextTarget] = useState<MobileContextTarget | null>(null);
   const [contextClosing, setContextClosing] = useState(false);
@@ -178,7 +179,7 @@ export function MobileFoldersView({ folders, notes, onOpenFolder, onAddFolder, o
   return <div className="tanooki-mobile-page">
     <header className="tanooki-mobile-page-heading"><div><h1>Sổ tay</h1><p>Ghi chú được sắp xếp theo chủ đề.</p></div><button type="button" aria-label="Tạo sổ tay" onClick={() => setCreateOpen(true)}><Plus size={20} /></button></header>
       {folderHierarchy.some(({ depth }) => depth === 0) ? <div className="grid grid-cols-2 gap-4 p-4" {...longPressHandlers}>
-      {folderHierarchy.filter(({ depth }) => depth === 0).map(({ folder }, index) => <NotebookCard key={folder.id} folder={folder} index={index} count={getMobileHomeFolderCount(notes, folder.id)} onClick={() => onOpenFolder(folder.id)} />)}
+      {folderHierarchy.filter(({ depth }) => depth === 0).map(({ folder }, index) => <NotebookCard workspaceId={workspaceId} key={`${workspaceId}:${folder.id}`} folder={folder} index={index} count={getMobileHomeFolderCount(notes, folder.id)} onClick={() => onOpenFolder(folder.id)} />)}
     </div> : <p className="tanooki-mobile-empty">Chưa có sổ tay nào.</p>}
     <MobileCreateFolderSheet open={createOpen} onClose={() => setCreateOpen(false)} onCreate={onAddFolder} />
     <MobileContextPopover target={contextTarget} closing={contextClosing} onClose={() => closeContext()} labelledBy="mobile-folders-context-menu">
@@ -191,10 +192,19 @@ export function MobileFoldersView({ folders, notes, onOpenFolder, onAddFolder, o
   </div>;
 }
 
-function NotebookCard({ folder, index, count, onClick }: { folder: FolderRecord; index: number; count: number; onClick: () => void }) {
-  const colors = ['#925044', '#526b58', '#59647c', '#806344'];
-  return <button type="button" className="min-w-0 flex flex-col gap-2 text-left rounded-lg" data-mobile-context-kind="folder" data-mobile-context-id={folder.id} data-mobile-context-title={folder.name} data-mobile-context-detail={`${count} ghi chú`} onClick={onClick} aria-label={folder.name}>
-    <span className="relative flex w-full aspect-[3/4] items-center justify-center overflow-hidden rounded-r-lg rounded-l-sm shadow-md p-5" style={{ backgroundColor: colors[index % colors.length], color: '#fff8ed', borderLeft: '9px solid rgba(0,0,0,.18)' }}><span className="w-full border border-white/40 rounded p-3 text-center break-words line-clamp-4">{folder.name}</span></span>
-    <strong className="truncate w-full">{folder.name}</strong><small style={{ color: 'var(--text-secondary)' }}>{count} ghi chú</small>
-  </button>;
+const notebookColors = ['#925044', '#526b58', '#59647c', '#806344', '#744e78', '#356d72', '#a86b36', '#454545'];
+function NotebookCard({ workspaceId, folder, index, count, onClick }: { workspaceId: string; folder: FolderRecord; index: number; count: number; onClick: () => void }) {
+  const storageKey = 'tanooki:notebook-cover:' + encodeURIComponent(workspaceId) + ':' + encodeURIComponent(folder.id);
+  const [color, setColor] = useState(() => { try { const saved = localStorage.getItem(storageKey); return saved && notebookColors.includes(saved) ? saved : notebookColors[index % 4]; } catch { return notebookColors[index % 4]; } });
+  const [editing, setEditing] = useState(false);
+  const [error, setError] = useState(false);
+  return <div className="min-w-0 flex flex-col gap-2">
+    <button type="button" className="min-w-0 flex flex-col gap-2 text-left rounded-lg" data-mobile-context-kind="folder" data-mobile-context-id={folder.id} data-mobile-context-title={folder.name} data-mobile-context-detail={`${count} ghi chú`} onClick={onClick} aria-label={folder.name}>
+      <span className="relative flex w-full aspect-[3/4] items-center justify-center overflow-hidden rounded-r-lg rounded-l-sm shadow-md p-5" style={{ backgroundColor: color, color: '#fff8ed', borderLeft: '9px solid rgba(0,0,0,.18)' }}><span className="w-full border border-white/40 rounded p-3 text-center break-words line-clamp-4">{folder.name}</span></span>
+      <strong className="truncate w-full">{folder.name}</strong><small style={{ color: 'var(--text-secondary)' }}>{count} ghi chú</small>
+    </button>
+    <button type="button" className="text-xs p-2 text-left" aria-expanded={editing} onClick={() => setEditing(v => !v)}>Đổi màu bìa</button>
+    {editing && <div className="grid grid-cols-4 gap-2">{notebookColors.map(value => <button type="button" key={value} aria-label={'Màu ' + value} aria-pressed={color === value} className="rounded-full h-9 border" style={{ backgroundColor: value, outline: color === value ? '2px solid currentColor' : undefined }} onClick={() => { try { localStorage.setItem(storageKey, value); setColor(value); setError(false); } catch { setError(true); } }} />)}</div>}
+    {error && <small role="alert">Không thể lưu màu bìa trên thiết bị.</small>}
+  </div>;
 }
