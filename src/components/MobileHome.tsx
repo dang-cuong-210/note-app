@@ -176,17 +176,10 @@ export function MobileFoldersView({ folders, notes, onOpenFolder, onAddFolder, o
   });
   useEffect(() => () => { if (contextCloseTimer.current) clearTimeout(contextCloseTimer.current); }, []);
   return <div className="tanooki-mobile-page">
-    <header className="tanooki-mobile-page-heading"><div><h1>Thư mục</h1><p>Ghi chú được sắp xếp theo chủ đề.</p></div><button type="button" aria-label="Tạo thư mục" onClick={() => setCreateOpen(true)}><Plus size={20} /></button></header>
-      {folderHierarchy.some(({ depth }) => depth === 0) ? <div className="tanooki-mobile-folder-list" {...longPressHandlers}>
-      {folderHierarchy.filter(({ depth }) => depth === 0).map(({ folder }, index) => {
-        const count = notes.filter((note) => note.folderId === folder.id && !note.trashed && !note.archived).length;
-        return <button type="button" key={folder.id} data-mobile-context-kind="folder" data-mobile-context-id={folder.id} data-mobile-context-title={folder.name} data-mobile-context-detail={`${count} ghi chú`} onClick={() => onOpenFolder(folder.id)} aria-label={folder.name}>
-          <span className={`tanooki-mobile-folder-icon tone-${index % 4}`}><Folder /></span>
-          <span><strong>{folder.name}</strong><small>{count} ghi chú</small></span>
-          <ChevronRight size={17} aria-hidden="true" />
-        </button>;
-      })}
-    </div> : <p className="tanooki-mobile-empty">Chưa có thư mục nào.</p>}
+    <header className="tanooki-mobile-page-heading"><div><h1>Sổ tay</h1><p>Ghi chú được sắp xếp theo chủ đề.</p></div><button type="button" aria-label="Tạo sổ tay" onClick={() => setCreateOpen(true)}><Plus size={20} /></button></header>
+      {folderHierarchy.some(({ depth }) => depth === 0) ? <div className="grid grid-cols-2 gap-4 p-4" {...longPressHandlers}>
+      {folderHierarchy.filter(({ depth }) => depth === 0).map(({ folder }, index) => <NotebookCard key={folder.id} folder={folder} index={index} count={getMobileHomeFolderCount(notes, folder.id)} onClick={() => onOpenFolder(folder.id)} />)}
+    </div> : <p className="tanooki-mobile-empty">Chưa có sổ tay nào.</p>}
     <MobileCreateFolderSheet open={createOpen} onClose={() => setCreateOpen(false)} onCreate={onAddFolder} />
     <MobileContextPopover target={contextTarget} closing={contextClosing} onClose={() => closeContext()} labelledBy="mobile-folders-context-menu">
       {contextTarget?.kind === 'folder' && <>
