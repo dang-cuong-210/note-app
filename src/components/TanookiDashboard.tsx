@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { NotebookCard } from '@/components/MobileHome';
 import { Archive, ArchiveRestore, ArrowRight, Clock3, Copy, FileText, Folder as FolderIcon, MoreHorizontal, Pin, PinOff, Search, Share2, Tag as TagIcon, Trash2, ChevronRight } from 'lucide-react';
 import type { Folder, Note, TagInfo } from '@/types';
 import type { ViewType } from '@/lib/navigation';
@@ -15,6 +16,7 @@ import { shareNoteContent } from '@/lib/shareNote';
 import { useToast } from '@/contexts/ToastContext';
 
 interface TanookiDashboardProps {
+  workspaceId: string;
   notes: Note[];
   folders: Folder[];
   searchQuery: string;
@@ -47,7 +49,7 @@ function NoteTags({ note, tags, onOpenTag }: { note: Note; tags: TagInfo[]; onOp
   </div>;
 }
 
-export function TanookiDashboard({ notes, folders, searchQuery, onSearchChange, onSearchSubmit, onViewChange, onOpenNote, recentOpenedAt = {}, onTogglePin, onTrash, onDuplicate, onArchive, onMove, onRenameFolder, onDeleteFolder }: TanookiDashboardProps) {
+export function TanookiDashboard({ workspaceId, notes, folders, searchQuery, onSearchChange, onSearchSubmit, onViewChange, onOpenNote, recentOpenedAt = {}, onTogglePin, onTrash, onDuplicate, onArchive, onMove, onRenameFolder, onDeleteFolder }: TanookiDashboardProps) {
   const [contextMenu, setContextMenu] = useState<{ kind: 'note' | 'folder'; id: string; point: DesktopMenuPoint } | null>(null);
   const [contextMoveOpen, setContextMoveOpen] = useState(false);
   const { toast } = useToast();
@@ -134,12 +136,11 @@ export function TanookiDashboard({ notes, folders, searchQuery, onSearchChange, 
 
       <aside className="min-w-0 space-y-5">
         <section className="tanooki-dashboard-panel" aria-labelledby="dashboard-folders-heading">
-          <div className="tanooki-dashboard-section-heading"><h2 id="dashboard-folders-heading"><FolderIcon size={19} aria-hidden="true" /> Thư mục</h2></div>
+          <div className="tanooki-dashboard-section-heading"><h2 id="dashboard-folders-heading"><FolderIcon size={19} aria-hidden="true" /> Sổ tay</h2></div>
           {folders.length ? <div className="grid grid-cols-2 gap-2.5">
-            {folders.map((folder, index) => <button key={folder.id} type="button" onKeyDown={openDesktopMenuWithKeyboard} onClick={() => onViewChange({ kind: 'folder', id: folder.id })} onContextMenu={(event) => openContextMenu(event, 'folder', folder.id)} className={`tanooki-dashboard-folder${contextMenu?.kind === 'folder' && contextMenu.id === folder.id ? ' is-context-open' : ''}`}>
-              <FolderIcon size={21} style={{ color: ['var(--tanooki-red)', 'var(--tanooki-orange)', 'var(--tanooki-ochre)', 'var(--tanooki-brown)'][index % 4] }} />
-              <span className="min-w-0"><span className="block truncate text-sm font-semibold">{folder.name}</span><span className="block text-xs text-tertiary">{getDirectFolderNoteCount(activeNotes, folder.id)} ghi chú</span></span>
-            </button>)}
+            {folders.map((folder, index) => <div key={`${workspaceId}:${folder.id}`} onKeyDown={openDesktopMenuWithKeyboard} onContextMenu={(event) => openContextMenu(event, 'folder', folder.id)}>
+              <NotebookCard workspaceId={workspaceId} folder={folder} index={index} count={getDirectFolderNoteCount(activeNotes, folder.id)} onClick={() => onViewChange({ kind: 'folder', id: folder.id })} />
+            </div>)}
           </div> : <p className="tanooki-dashboard-empty">Chưa có thư mục.</p>}
         </section>
 
