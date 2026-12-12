@@ -1,4 +1,4 @@
-import type { PlannerTask, PlannerTaskPriority, PlannerTaskStatus } from './types';
+import type { PlannerTask, PlannerTaskStatus } from './types';
 export const PLANNER_TASK_COLUMNS: ReadonlyArray<{status: PlannerTaskStatus; label: string}>;
 export function plannerToday(date?: Date): string;
 export function getPlannerProgress(tasks: PlannerTask[]): {done: number; total: number; percent: number};
