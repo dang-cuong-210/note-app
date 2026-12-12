@@ -227,6 +227,7 @@ export function NotebookCard({ workspaceId, folder, index, count, onClick, compa
         event.preventDefault();
         if (editingOverride === undefined) setInternalEditing(false);
         onEditingOverrideChange?.(false);
+        setSelected(null); setDragPreview(null); dragRef.current = null;
       } else if (event.key === 'Tab' && editorSheetRef.current) {
         const focusable = Array.from(editorSheetRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), summary')).filter(node => node.getClientRects().length > 0);
         if (!focusable.length) return;
@@ -290,7 +291,8 @@ export function NotebookCard({ workspaceId, folder, index, count, onClick, compa
       <span className={`relative flex w-full aspect-[3/4] items-center justify-center overflow-hidden rounded-r-lg rounded-l-sm shadow-md ${compact ? 'p-2' : 'p-5'}`} style={{ backgroundColor: color, backgroundImage: coverImage ? 'url(' + coverImage + ')' : undefined, backgroundSize: 'cover', backgroundPosition: 'center', color: '#fff8ed', borderLeft: compact ? '6px solid rgba(0,0,0,.18)' : '9px solid rgba(0,0,0,.18)' }}><span className={`w-full border border-white/40 rounded text-center break-words line-clamp-4 ${compact ? 'p-1' : 'p-3'}`} style={{ backgroundColor: coverImage ? "rgba(0,0,0,.55)" : undefined }}>{coverTitle || folder.name}</span>{stickers.map(item => <span key={item.id} aria-hidden="true" className="absolute pointer-events-none" style={{ left: item.x + "%", top: item.y + "%", fontSize: item.size, transform: "translate(-50%, -50%) rotate(" + item.rotation + "deg)" }}>{item.symbol}</span>)}</span>
       <strong className="truncate w-full">{folder.name}</strong><small style={{ color: 'var(--text-secondary)' }}>{count} ghi chú</small>
     </button>
-    {showEditButton && <button type="button" className="text-xs p-2 text-left" disabled={!guest && !cloudReady} aria-expanded={editing} onClick={() => changeEditing(!editing)}>Chỉnh sửa bìa</button>}
+    {showEditButton && <button type="button" className="tanooki-notebook-edit-trigger" disabled={!guest && !cloudReady} aria-expanded={editing} onClick={() => changeEditing(!editing)}><Edit3 size={14} aria-hidden="true" /> Chỉnh sửa bìa</button>}
+    </div>
     {editing && typeof document !== 'undefined' && createPortal(
       <div className="tanooki-notebook-editor-overlay">
         <section ref={editorSheetRef} className="tanooki-notebook-editor-sheet" role="dialog" aria-modal="true" aria-label="Chỉnh sửa bìa sổ tay">
