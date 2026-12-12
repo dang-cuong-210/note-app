@@ -689,6 +689,7 @@ function Workspace() {
           <HabitTrackerDashboard userId={user.id} onBackToHome={openMobileHome} initialHabitId={pushHabitId} />
         ) : showPlanner ? (
           <PlannerWorkspace
+            key={user?.id ?? 'tanooki-guest'}
             userId={user?.id ?? null} onBackToHome={openMobileHome}
             notes={data.notes} initialProjectId={plannerProjectId} onProjectChange={setPlannerProjectId}
             onOpenNote={(id) => {
