@@ -158,10 +158,7 @@ test('SQL graph migration keeps original project/task data and restricts owner p
   });
   await asUser(stranger,async()=>{
     assert.equal((await db.query('select * from public.planner_tasks')).rowCount,0);
-    await assert.rejects(db.query('update public.planner_tasks set map_x=800 where id=$1 returning id',[b]).then(r=>{
-      if(r.rowCount!==0)throw Error('unexpected update');
-      throw Error('RLS blocked edit');
-    }),/RLS blocked edit/);
+    assert.equal((await db.query('update public.planner_tasks set map_x=800 where id=$1 returning id',[b])).rowCount,0);
     await assert.rejects(db.query('insert into public.planner_tasks(user_id,project_id,title,parent_task_id) values ($1::uuid,$2,$3,$4)',[stranger,project,'Leak',a]));
   });
 });
