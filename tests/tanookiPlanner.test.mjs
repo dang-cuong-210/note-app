@@ -25,7 +25,7 @@ await db.exec([
   'grant execute on function auth.uid() to authenticated;',
 ].join('\n'));
 
-const migration = await readFile(new URL('../supabase/migrations/20261212050000_tanooki_planner_foundation.sql', import.meta.url),'utf8');
+const migration = await readFile(new URL('../supabase/migrations/20261212050407_tanooki_planner_foundation.sql', import.meta.url),'utf8');
 await db.exec(migration);
 
 async function asUser(id, action) {
