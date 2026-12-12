@@ -233,7 +233,7 @@ export function MobileTrashActionsSheet({ note, open, onClose, onRestore, onPerm
   </MobileBottomSheet>;
 }
 
-export function MobileCreateFolderSheet({ open, onClose, onCreate }: { open: boolean; onClose: () => void; onCreate: (name: string) => void }) {
+export function MobileCreateFolderSheet({ open, onClose, onCreate, title = 'Tạo thư mục' }: { open: boolean; onClose: () => void; onCreate: (name: string) => void; title?: string }) {
   const [name, setName] = useState('');
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -243,7 +243,7 @@ export function MobileCreateFolderSheet({ open, onClose, onCreate }: { open: boo
     setName('');
     onClose();
   };
-  return <MobileBottomSheet open={open} title="Tạo thư mục" onClose={onClose} labelledBy="mobile-create-folder">
+  return <MobileBottomSheet open={open} title={title} onClose={onClose} labelledBy="mobile-create-folder">
     <form className="tanooki-mobile-folder-form" onSubmit={submit}>
       <label htmlFor="mobile-folder-name">Tên thư mục</label>
       <input id="mobile-folder-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={80} autoComplete="off" placeholder="Ví dụ: Công việc" />
