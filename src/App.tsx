@@ -695,8 +695,7 @@ function Workspace() {
             onDeleteFolder={data.removeFolder}
           />
         ) : showMobileHome ? (
-          <MobileHome
-            notes={data.notes}
+          <MobileHome workspaceId={workspaceId}             notes={data.notes}
             folders={data.folders}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
@@ -730,8 +729,7 @@ function Workspace() {
             onDeleteFolder={deleteMobileWorkspaceFolder}
           />
         ) : showMobileFolders ? (
-          <MobileFoldersView
-            folders={data.folders}
+          <MobileFoldersView workspaceId={workspaceId}             folders={data.folders}
             notes={data.notes}
             onOpenFolder={openMobileFolderFromOverview}
             onAddFolder={data.addFolder}
