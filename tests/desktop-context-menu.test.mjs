@@ -40,7 +40,8 @@ test('desktop Home note and folder cards expose the same context actions without
   const app = await read('../src/App.tsx');
   assert.match(dashboard, /onContextMenu=\{\(event\) => openContextMenu\(event, 'note',[\s\S]*?className=\{`tanooki-dashboard-note-card/);
   assert.match(dashboard, /onContextMenu=\{\(event\) => openContextMenu\(event, 'note',[\s\S]*?className=\{`tanooki-dashboard-recent-row/);
-  assert.match(dashboard, /onClick=\{\(\) => onViewChange\(\{ kind: 'folder', id: folder\.id \}\)\} onContextMenu=/);
+  assert.match(dashboard, /onContextMenu=\{\(event\) => openContextMenu\(event, 'folder', folder\.id\)\}/);
+  assert.match(dashboard, /<NotebookCard[\s\S]*?onClick=\{\(\) => onViewChange\(\{ kind: 'folder', id: folder\.id \}\)\}/);
   for (const action of ['onTogglePin(note.id)', 'shareNote(note)', 'onMove(note.id, folderId)', 'onArchive(note.id, !note.archived)', 'onDuplicate(note.id)', 'onTrash(note.id)']) assert.ok(dashboard.includes(action));
   for (const prop of ['onTogglePin={data.togglePin}', 'onTrash={handleTrash}', 'onDuplicate={handleDuplicate}', 'onArchive={data.archiveNote}', 'onMove={data.moveNote}', 'onRenameFolder={data.renameFolder}', 'onDeleteFolder={data.removeFolder}']) assert.ok(app.includes(prop));
 });

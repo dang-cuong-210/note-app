@@ -11,14 +11,14 @@ const folders = [
   { id: 'f2', name: 'Japanese', parentId: null, createdAt: 2 },
 ];
 
-test('new mobile Home renders the branded search and folder landing structure', async () => {
+test('mobile Home renders the branded search and notebook landing structure', async () => {
   const home = await readFile(new URL('../src/components/MobileHome.tsx', import.meta.url), 'utf8');
   assert.match(home, /<TanookiMark\s*\/>/);
   assert.match(home, /Tìm kiếm ghi chú, thư mục\.\.\./);
   assert.match(home, /Tất cả ghi chú/);
   assert.match(home, /label="Thói quen"[^\n]*onClick=\{\(\) => onOpenView\(\{ kind: 'habits' \}\)\}/);
   assert.match(home, /icon=\{CalendarCheck\}/);
-  assert.match(home, /id="tanooki-mobile-home-folders">Thư mục/);
+  assert.match(home, /id="tanooki-mobile-home-folders">Sổ tay/);
   assert.match(home, /Lưu trữ/);
   assert.match(home, /Đã xóa gần đây/);
 });
@@ -35,7 +35,7 @@ test('mobile Home keeps the header fixed and folder creation reachable in its sc
   const home = await readFile(new URL('../src/components/MobileHome.tsx', import.meta.url), 'utf8');
   const headerAt = home.indexOf('<header className="tanooki-mobile-home-header">');
   const scrollAt = home.indexOf('<div className="tanooki-mobile-home-scroll">');
-  const createAt = home.indexOf('aria-label="Thêm thư mục"');
+  const createAt = home.indexOf('aria-label="Thêm sổ tay"');
   assert.ok(headerAt >= 0 && scrollAt > headerAt && createAt > scrollAt);
   assert.doesNotMatch(home, /<footer className="tanooki-mobile-home-actions">/);
   assert.doesNotMatch(home.slice(headerAt, scrollAt), /tanooki-mobile-home-scroll/);
@@ -79,9 +79,9 @@ test('All Notes count excludes archived and trashed notes, matching the existing
   assert.deepEqual(counts, { active: 1, archived: 1, trashed: 1 });
 });
 
-test('mobile Home and Folders overview show roots only while preserving stored hierarchy order', async () => {
+test('mobile Home notebook grid shows roots only while preserving stored hierarchy order', async () => {
   const home = await readFile(new URL('../src/components/MobileHome.tsx', import.meta.url), 'utf8');
-  assert.match(home, /folderHierarchy\.filter\(\(\{ depth \}\) => depth === 0\)\.map\(\(\{ folder \}\) => <FolderRow/);
+  assert.match(home, /folderHierarchy\.filter\(\(\{ depth \}\) => depth === 0\)\.map\(\(\{ folder \}, index\) => <NotebookCard/);
   assert.deepEqual(folders.map(({ id }) => id), ['f1', 'f2']);
   const nestedFolders = [...folders, { id: 'f3', name: 'Con', parentId: 'f1', createdAt: 3 }];
   const hierarchy = getFolderHierarchy(nestedFolders);
