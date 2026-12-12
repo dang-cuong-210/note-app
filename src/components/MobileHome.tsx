@@ -97,12 +97,12 @@ export function MobileHome({ notes, folders, searchQuery, onSearchChange, onSear
 
         <section className="tanooki-mobile-home-section" aria-labelledby="tanooki-mobile-home-folders">
           <div className="tanooki-mobile-home-section-heading">
-            <h1 id="tanooki-mobile-home-folders">Thư mục</h1>
-            <button type="button" onClick={() => setCreateFolderOpen(true)} aria-label="Thêm thư mục"><Plus size={20} aria-hidden="true" /></button>
+            <h1 id="tanooki-mobile-home-folders">Sổ tay</h1>
+            <button type="button" onClick={() => setCreateFolderOpen(true)} aria-label="Thêm sổ tay"><Plus size={20} aria-hidden="true" /></button>
           </div>
-          {folders.length > 0 ? <div className="tanooki-mobile-home-grouped-card">
-            {folderHierarchy.filter(({ depth }) => depth === 0).map(({ folder }) => <FolderRow key={folder.id} folder={folder} count={getMobileHomeFolderCount(notes, folder.id)} onClick={() => onOpenFolder(folder.id)} />)}
-          </div> : <p className="tanooki-mobile-home-empty-folders">Chưa có thư mục nào.</p>}
+          {folders.length > 0 ? <div className="grid grid-cols-2 gap-4">
+            {folderHierarchy.filter(({ depth }) => depth === 0).map(({ folder }, index) => <NotebookCard key={folder.id} folder={folder} index={index} count={getMobileHomeFolderCount(notes, folder.id)} onClick={() => onOpenFolder(folder.id)} />)}
+          </div> : <p className="tanooki-mobile-home-empty-folders">Chưa có sổ tay nào.</p>}
         </section>
 
         <div className="tanooki-mobile-home-grouped-card tanooki-mobile-home-archive-group">
@@ -196,4 +196,12 @@ export function MobileFoldersView({ folders, notes, onOpenFolder, onAddFolder, o
     </MobileContextPopover>
     {renameFolderTarget && <MobileFolderRenameSheet open folderName={renameFolderTarget.title} onClose={() => setRenameFolderTarget(null)} onRename={(name) => onRenameFolder(renameFolderTarget.id, name)} />}
   </div>;
+}
+
+function NotebookCard({ folder, index, count, onClick }: { folder: FolderRecord; index: number; count: number; onClick: () => void }) {
+  const colors = ['#925044', '#526b58', '#59647c', '#806344'];
+  return <button type="button" className="min-w-0 flex flex-col gap-2 text-left rounded-lg" data-mobile-context-kind="folder" data-mobile-context-id={folder.id} data-mobile-context-title={folder.name} data-mobile-context-detail={`${count} ghi chú`} onClick={onClick} aria-label={folder.name}>
+    <span className="relative flex w-full aspect-[3/4] items-center justify-center overflow-hidden rounded-r-lg rounded-l-sm shadow-md p-5" style={{ backgroundColor: colors[index % colors.length], color: '#fff8ed', borderLeft: '9px solid rgba(0,0,0,.18)' }}><span className="w-full border border-white/40 rounded p-3 text-center break-words line-clamp-4">{folder.name}</span></span>
+    <strong className="truncate w-full">{folder.name}</strong><small style={{ color: 'var(--text-secondary)' }}>{count} ghi chú</small>
+  </button>;
 }
