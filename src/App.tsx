@@ -71,6 +71,8 @@ function Workspace() {
   const [view, setView] = useState<ViewType>(() => getInitialView());
   const [pushHabitId, setPushHabitId] = useState<string | null>(null);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
+  const [plannerProjectId, setPlannerProjectId] = useState<string | null>(null);
+  const [plannerNoteReturn, setPlannerNoteReturn] = useState(false);
   const ephemeralDraftIds = useRef(new Set<string>());
   const meaningfulDraftIds = useRef(new Set<string>());
   const explicitlyTrashedDraftIds = useRef(new Set<string>());
@@ -289,6 +291,7 @@ function Workspace() {
   }, [selectedNoteId, editorVisible, finishEditorSession]);
 
   const handleViewChange = (v: ViewType) => {
+    if (v.kind !== 'all' && v.kind !== 'archived') setPlannerNoteReturn(false);
     if (guest && v.kind === 'habits') {
       openAuth();
       return;
@@ -388,6 +391,7 @@ function Workspace() {
   };
 
   const handleSelectNote = (id: string) => {
+    if (plannerNoteReturn) setPlannerNoteReturn(false);
     if (!isDesktop) {
       setMobileNoteReturn((current) => captureMobileNoteOrigin({ view, selectedNoteId, mobileDestination, searchQuery }, current, false, id));
     }
@@ -541,6 +545,7 @@ function Workspace() {
     setFocusSearchPending(true);
   };
   const openMobileHome = () => {
+    setPlannerNoteReturn(false);
     setMobileDestination('home');
     setView({ kind: 'home' });
     setSearchQuery('');
@@ -683,7 +688,20 @@ function Workspace() {
         {showHabits && user ? (
           <HabitTrackerDashboard userId={user.id} onBackToHome={openMobileHome} initialHabitId={pushHabitId} />
         ) : showPlanner ? (
-          <PlannerWorkspace userId={user?.id ?? null} onBackToHome={openMobileHome} />
+          <PlannerWorkspace
+            userId={user?.id ?? null} onBackToHome={openMobileHome}
+            notes={data.notes} initialProjectId={plannerProjectId} onProjectChange={setPlannerProjectId}
+            onOpenNote={(id) => {
+              const note = data.notes.find(n => n.id === id && !n.trashed);
+              if (!note) { toast('Không tìm thấy ghi chú này.'); return; }
+              setPlannerNoteReturn(true);
+              setMobileNoteReturn(null);
+              recordNoteOpen(id);
+              setView({ kind: note.archived ? 'archived' : 'all' });
+              setMobileDestination('search');
+              setSelectedNoteId(id);
+            }}
+          />
         ) : showHome ? (
           <TanookiDashboard workspaceId={workspaceId}             notes={data.notes}
             folders={data.folders}
@@ -876,6 +894,13 @@ function Workspace() {
                 onRenameAttachment={data.renameAttachment}
                 onDuplicate={handleDuplicate}
                 onBack={() => {
+                  if (plannerNoteReturn) {
+                    setPlannerNoteReturn(false);
+                    setSelectedNoteId(null);
+                    setView({ kind: 'planner' });
+                    setMobileDestination('more');
+                    return;
+                  }
                   if (isDesktop) {
                     setMobileNewNoteId(null);
                     setSelectedNoteId(null);
@@ -894,7 +919,7 @@ function Workspace() {
                 desktopPresentation={isDesktop}
                 startInWritingMode={!isDesktop && mobileNewNoteId === selectedNote?.id}
                 breadcrumb={getDesktopViewLabel(view, data.folders)}
-                mobileBackLabel={getMobileNoteOriginLabel(mobileNoteReturn, data.folders)}
+                mobileBackLabel={plannerNoteReturn ? 'Planner' : getMobileNoteOriginLabel(mobileNoteReturn, data.folders)}
                 onToggleToolsPanel={() => setToolsPanelOpen((open) => !open)}
                 toolsPanelOpen={toolsPanelOpen}
                 existingTags={existingTags}
