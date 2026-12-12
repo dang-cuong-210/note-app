@@ -1923,3 +1923,193 @@ input[data-global-search]:focus-visible {
 .tanooki-guest-auth .tanooki-auth-panel { display: block; padding: 2.75rem 1.25rem 1.5rem; }
 .tanooki-guest-auth .tanooki-auth-card { padding: 0; border: 0; box-shadow: none; }
 .tanooki-guest-auth-close { position: absolute; top: .375rem; right: .5rem; }
+
+
+/* Notebook cover editor: portal-based, compact and iPhone-friendly. */
+@layer components {
+  .tanooki-notebook-edit-trigger {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 40px;
+    padding: 7px 9px; border-radius: 9px; color: var(--accent);
+    font-size: 12px; font-weight: 600; text-align: left;
+  }
+  .tanooki-notebook-edit-trigger:disabled { opacity: .5; }
+  .tanooki-notebook-edit-trigger:hover:not(:disabled) { background: var(--bg-secondary); }
+  .tanooki-notebook-editor-overlay {
+    position: fixed; inset: 0; z-index: 9999; display: flex;
+    align-items: center; justify-content: center;
+    padding: 16px; background: rgb(18 18 20 / 58%);
+    backdrop-filter: blur(4px);
+  }
+  .tanooki-notebook-editor-sheet {
+    display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto;
+    width: min(100%, 540px); height: min(780px, calc(100dvh - 32px));
+    min-height: 0; overflow: hidden; background: var(--bg);
+    color: var(--text); border: 1px solid var(--border);
+    border-radius: 22px; box-shadow: 0 22px 70px rgb(0 0 0 / 20%);
+  }
+  .tanooki-notebook-editor-header {
+    display: flex; align-items: center; justify-content: space-between;
+    min-height: 66px; padding: 12px 18px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tanooki-notebook-editor-header > div { display: flex; flex-direction: column; min-width: 0; gap: 3px; }
+  .tanooki-notebook-editor-header strong { font-size: 18px; font-weight: 750; }
+  .tanooki-notebook-editor-header small {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--text-secondary); font-size: 12px;
+  }
+  .tanooki-notebook-editor-close {
+    display: grid; width: 44px; height: 44px; flex: none; place-items: center;
+    border-radius: 13px; color: var(--text-secondary); background: var(--bg-secondary);
+  }
+  .tanooki-notebook-editor-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    padding: 8px 16px; border-bottom: 1px solid var(--border);
+  }
+  .tanooki-notebook-editor-tabs > button {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; border-radius: 11px; font-size: 14px;
+    font-weight: 600; color: var(--text-secondary);
+  }
+  .tanooki-notebook-editor-tabs > button.is-active {
+    color: var(--accent); background: var(--bg-secondary);
+  }
+  .tanooki-notebook-editor-body {
+    min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    padding: 17px 20px 22px; scrollbar-width: thin;
+  }
+  .tanooki-notebook-editor-cover-tab { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .tanooki-notebook-editor-preview-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+  }
+  .tanooki-notebook-editor-preview-wrap > small {
+    color: var(--text-tertiary); font-size: 11px; text-align: center;
+  }
+  .tanooki-notebook-editor-preview {
+    position: relative; display: grid; align-items: center; justify-items: center;
+    width: 152px; aspect-ratio: 3 / 4; overflow: hidden; color: #fff8ed;
+    border-left: 7px solid rgb(0 0 0 / 20%); border-radius: 4px 12px 12px 4px;
+    box-shadow: 0 5px 18px rgb(0 0 0 / 15%);
+  }
+  .tanooki-notebook-editor-preview > span:first-child {
+    max-width: 88%; padding: 5px 8px; border: 1px solid rgb(255 255 255 / 40%);
+    border-radius: 6px; font-size: 14px; text-align: center; overflow-wrap: anywhere;
+  }
+  .tanooki-notebook-editor-compact-form { display: flex; flex-direction: column; gap: 13px; min-width: 0; }
+  .tanooki-notebook-editor-label { display: block; color: var(--text); font-size: 13px; font-weight: 650; }
+  .tanooki-notebook-editor-colors {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px;
+  }
+  .tanooki-notebook-editor-colors > button {
+    width: 100%; min-width: 0; min-height: 38px; border-radius: 10px;
+    border: 2px solid var(--border); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 10%);
+  }
+  .tanooki-notebook-editor-colors > button[aria-pressed="true"] {
+    outline: 2px solid var(--accent) !important; outline-offset: 2px;
+  }
+  .tanooki-notebook-editor-cover-fields { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .tanooki-notebook-editor-cover-fields > label {
+    display: flex; flex-direction: column; gap: 6px;
+    color: var(--text); font-size: 13px; font-weight: 600;
+  }
+  .tanooki-notebook-editor-cover-fields input[type="text"],
+  .tanooki-notebook-editor-cover-fields input:not([type]) {
+    min-height: 44px; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; font-size: 16px;
+    background: var(--bg); color: var(--text);
+  }
+  .tanooki-notebook-editor-cover-fields input[type="file"] {
+    display: block; width: 100%; max-width: 100%; color: var(--text-secondary); font-size: 12px;
+  }
+  .tanooki-notebook-editor-cover-fields input[type="file"]::file-selector-button {
+    min-height: 42px; margin-right: 10px; border: 1px solid var(--border);
+    border-radius: 10px; background: var(--bg-secondary); padding: 7px 11px;
+    color: var(--accent); font-weight: 600;
+  }
+  .tanooki-notebook-editor-cover-fields > small,
+  .tanooki-notebook-editor-note {
+    color: var(--text-tertiary); font-size: 11px; line-height: 1.5;
+  }
+  .tanooki-notebook-editor-cover-fields > button { align-self: flex-start; min-height: 38px; padding: 8px 0; color: var(--danger); font-weight: 600; }
+  .tanooki-notebook-editor-sticker-fields { display: flex; flex-direction: column; gap: 11px; }
+  .tanooki-notebook-editor-sticker-fields > span { color: var(--text); font-size: 14px; }
+  .tanooki-notebook-editor-sticker-preview {
+    max-width: 200px; margin: 0 auto; border-left: 6px solid rgb(0 0 0 / 20%);
+    color: #fff8ed; box-shadow: 0 5px 18px rgb(0 0 0 / 15%);
+  }
+  .tanooki-notebook-editor-sticker-fields > small {
+    color: var(--text-tertiary); font-size: 11px; text-align: center;
+  }
+  .tanooki-notebook-editor-sticker-fields > .grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px;
+  }
+  .tanooki-notebook-editor-sticker-fields > .grid > button {
+    display: grid; min-width: 0; min-height: 40px; place-items: center;
+    border: 1px solid var(--border); border-radius: 10px;
+    font-size: 21px; background: var(--bg);
+  }
+  .tanooki-notebook-editor-sticker-fields > .grid > button:disabled { opacity: .35; }
+  .tanooki-notebook-editor-sticker-fields > .flex > button {
+    min-height: 36px; min-width: 36px; border: 1px solid var(--border);
+    border-radius: 9px; font-size: 20px; background: var(--bg-secondary);
+  }
+  .tanooki-notebook-editor-sticker-fields button[aria-pressed="true"] {
+    outline: 2px solid var(--accent); outline-offset: 1px;
+  }
+  .tanooki-notebook-editor-sticker-fields > .flex-col > label {
+    display: flex; flex-direction: column; gap: 3px;
+    color: var(--text-secondary); font-size: 12px;
+  }
+  .tanooki-notebook-editor-sticker-fields input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 32px; }
+  .tanooki-notebook-editor-sticker-fields > .flex-col > button {
+    min-height: 38px; color: var(--danger); font-size: 12px; font-weight: 650;
+  }
+  .tanooki-notebook-editor-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; min-height: 70px; padding: 12px 18px;
+    border-top: 1px solid var(--border); background: var(--bg);
+  }
+  .tanooki-notebook-editor-footer > span {
+    color: var(--text-tertiary); font-size: 11px;
+  }
+  .tanooki-notebook-editor-footer > button {
+    display: flex; min-width: 104px; min-height: 44px; align-items: center;
+    justify-content: center; gap: 6px; padding: 8px 20px;
+    border-radius: 12px; background: var(--accent); color: white;
+    font-size: 14px; font-weight: 700;
+  }
+  .tanooki-notebook-editor-loading, .tanooki-notebook-editor-error {
+    padding: 9px; color: var(--danger); font-size: 13px;
+  }
+  .tanooki-notebook-editor-error button { color: var(--accent); text-decoration: underline; }
+  .tanooki-notebook-editor-sheet :focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  @media (max-width: 767px) {
+    .tanooki-notebook-editor-overlay { padding: 0; align-items: stretch; }
+    .tanooki-notebook-editor-sheet {
+      width: 100%; height: 100dvh; max-height: 100dvh;
+      border: 0; border-radius: 0;
+    }
+    .tanooki-notebook-editor-header {
+      padding: max(12px, env(safe-area-inset-top)) 16px 9px;
+    }
+    .tanooki-notebook-editor-tabs { padding: 6px 13px; }
+    .tanooki-notebook-editor-body { padding: 13px 16px 18px; }
+    .tanooki-notebook-editor-cover-tab {
+      display: flex; flex-direction: column; align-items: stretch; gap: 13px;
+    }
+    .tanooki-notebook-editor-preview { width: min(42vw, 145px); }
+    .tanooki-notebook-editor-colors {
+      grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px;
+    }
+    .tanooki-notebook-editor-colors > button { min-height: 35px; border-radius: 10px; }
+    .tanooki-notebook-editor-compact-form { gap: 12px; }
+    .tanooki-notebook-editor-cover-fields { gap: 8px; }
+    .tanooki-notebook-editor-sticker-preview { width: min(48vw, 175px); }
+    .tanooki-notebook-editor-sticker-fields > .grid > button { min-height: 38px; font-size: 20px; }
+    .tanooki-notebook-editor-footer {
+      padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+    }
+  }
+}
