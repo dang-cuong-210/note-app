@@ -9,6 +9,7 @@ export type ViewType =
   | { kind: 'trash' }
   | { kind: 'settings' }
   | { kind: 'habits' }
+  | { kind: 'planner' }
   | { kind: 'folder'; id: string }
   | { kind: 'tag'; name: string };
 
