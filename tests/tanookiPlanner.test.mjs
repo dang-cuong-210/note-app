@@ -139,7 +139,7 @@ test('desktop and iPhone navigation includes Planner without Notes toolbar, and 
   ]);
   assert.match(app,/showPlanner = view.kind === 'planner'/);
   assert.match(app,/!showHabits && !showPlanner && !showSettings/);
-  assert.match(app,/<PlannerWorkspace userId=\{user\?\.id \?\? null\} onBackToHome=\{openMobileHome\} \/>/);
+  assert.match(app,/<PlannerWorkspace[\s\S]*?userId=\{user\?\.id \?\? null\} onBackToHome=\{openMobileHome\}/);
   assert.match(mobile,/label="Planner" iconClass="is-planner"/);
   assert.match(side,/label: 'Planner'/);
   assert.match(more,/label: 'Planner'/);
