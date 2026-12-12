@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { CheckCircle2, ChevronLeft, ChevronRight, Circle, Plus } from 'lucide-react';
 import { getPlannerCalendarDays, getPlannerDayAgenda, getPlannerMonthBounds, getPlannerTimeline } from '@/features/planner/calendarModel.mjs';
 import type { PlannerTask } from '@/features/planner/types';
@@ -94,12 +95,19 @@ export function PlannerTimelineView(props: CommonScheduleProps) {
   const {tasks,month,today,readonly,onEditTask,onAddTask}=props;
   const timeline=getPlannerTimeline(tasks,month,today);
   const width=timeline.days.length*36;
+  const scrollRef=useRef<HTMLDivElement | null>(null);
+  useEffect(()=>{
+    const element=scrollRef.current;
+    if(!element) return;
+    element.scrollLeft=timeline.todayIndex<0 ? 0 :
+      Math.max(0,175+timeline.todayIndex*36-element.clientWidth/2);
+  },[month,today,timeline.todayIndex]);
   return <section className="tanooki-planner-timeline" aria-label="Timeline dự án">
     <ScheduleMonthHeader {...props} />
     <p className="tanooki-planner-timeline-help">
       Thanh thể hiện khoảng từ ngày bắt đầu đến deadline. Công việc chỉ có một ngày sẽ hiện thành một mốc.
     </p>
-    <div className="tanooki-planner-timeline-scroll" role="region" tabIndex={0}
+    <div ref={scrollRef} className="tanooki-planner-timeline-scroll" role="region" tabIndex={0}
       aria-label="Timeline cuộn ngang để xem các ngày trong tháng">
       <div className="tanooki-planner-timeline-content" style={{width:width+175}}>
         <div className="tanooki-planner-timeline-heading">
