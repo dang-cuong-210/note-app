@@ -130,7 +130,7 @@ export function usePlannerData(userId: string | null) {
     const row: PlannerTask = {
       id, user_id: userId ?? 'tanooki-guest', project_id: input.project_id,
       title: input.title.trim(), description: input.description.trim(),
-      due_date: input.due_date || null, status: 'todo', priority: input.priority,
+      start_date: input.start_date || null, due_date: input.due_date || null, status: 'todo', priority: input.priority,
       sort_order: tasks.filter(t => t.project_id === input.project_id).length,
       parent_task_id: input.parent_task_id ?? null, map_x: null, map_y: null,
       created_at: time, updated_at: time,
@@ -144,7 +144,7 @@ export function usePlannerData(userId: string | null) {
     });
   };
 
-  const updateTask = (id: string, patch: Partial<Pick<PlannerTask, 'title' | 'description' | 'due_date' | 'priority' | 'status' | 'sort_order' | 'parent_task_id' | 'map_x' | 'map_y'>>) => mutate(async () => {
+  const updateTask = (id: string, patch: Partial<Pick<PlannerTask, 'title' | 'description' | 'start_date' | 'due_date' | 'priority' | 'status' | 'sort_order' | 'parent_task_id' | 'map_x' | 'map_y'>>) => mutate(async () => {
     if (userId) {
       const { data, error: saveError } = await supabase.from('planner_tasks')
         .update(patch).eq('id', id).eq('user_id', userId).select('*').single();
