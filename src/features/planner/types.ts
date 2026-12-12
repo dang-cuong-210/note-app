@@ -1,0 +1,29 @@
+export type PlannerProjectStatus = 'active' | 'archived';
+export type PlannerTaskStatus = 'todo' | 'doing' | 'done';
+export type PlannerTaskPriority = 'low' | 'normal' | 'high';
+
+export interface PlannerProject {
+  id: string;
+  user_id: string;
+  name: string;
+  description: string;
+  due_date: string | null;
+  status: PlannerProjectStatus;
+  created_at: string;
+  updated_at: string;
+}
+export interface PlannerTask {
+  id: string;
+  project_id: string;
+  user_id: string;
+  title: string;
+  description: string;
+  status: PlannerTaskStatus;
+  priority: PlannerTaskPriority;
+  due_date: string | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+export type PlannerProjectInput = Pick<PlannerProject, 'name' | 'description' | 'due_date'>;
+export type PlannerTaskInput = Pick<PlannerTask, 'project_id' | 'title' | 'description' | 'priority' | 'due_date'>;
