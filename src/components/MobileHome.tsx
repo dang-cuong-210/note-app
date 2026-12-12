@@ -208,6 +208,9 @@ export function NotebookCard({ workspaceId, folder, index, count, onClick }: { w
   const saveStickers = (next: CoverSticker[]) => { try { localStorage.setItem(storageKey + ':stickers', JSON.stringify(next)); setStickers(next); setError(false); } catch { setError(true); } };
   const updateSticker = (id: string, patch: Partial<CoverSticker>) => saveStickers(stickers.map(item => item.id === id ? { ...item, ...patch } : item));
   const activeSticker = stickers.find(item => item.id === selected);
+  const dragRef = useRef<{ id: string; bounds: DOMRect; x: number; y: number } | null>(null);
+  const [dragPreview, setDragPreview] = useState<{ id: string; x: number; y: number } | null>(null);
+  const previewStickers = stickers.map(item => dragPreview?.id === item.id ? { ...item, x: dragPreview.x, y: dragPreview.y } : item);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState(false);
   return <div className="min-w-0 flex flex-col gap-2">
@@ -225,6 +228,16 @@ export function NotebookCard({ workspaceId, folder, index, count, onClick }: { w
     </div>}
     {editing && <div className="flex flex-col gap-2">
       <span className="text-xs font-semibold">Sticker</span>
+      <div className="relative w-full aspect-[3/4] overflow-hidden rounded-lg" style={{ backgroundColor: color, backgroundImage: coverImage ? 'url(' + coverImage + ')' : undefined, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+        <span className="absolute inset-0 flex items-center justify-center text-center p-4 pointer-events-none" style={{color:'#fff8ed'}}>{coverTitle || folder.name}</span>
+        {previewStickers.map(item => <button type="button" key={item.id} aria-label={'Di chuyển sticker ' + item.symbol} aria-pressed={selected === item.id} className="absolute cursor-move" style={{touchAction:'none',left:item.x+'%',top:item.y+'%',fontSize:item.size,transform:'translate(-50%, -50%) rotate('+item.rotation+'deg)',outline:selected===item.id?'1px dashed white':undefined}}
+          onPointerDown={event => { if (event.button !== 0) return; const bounds=event.currentTarget.parentElement?.getBoundingClientRect(); if (!bounds || !bounds.width || !bounds.height) return; event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); setSelected(item.id); dragRef.current={id:item.id,bounds,x:item.x,y:item.y}; }}
+          onPointerMove={event => { const drag=dragRef.current; if (!drag || drag.id!==item.id) return; drag.x=Math.max(10,Math.min(90,(event.clientX-drag.bounds.left)/drag.bounds.width*100)); drag.y=Math.max(10,Math.min(90,(event.clientY-drag.bounds.top)/drag.bounds.height*100)); setDragPreview({id:item.id,x:drag.x,y:drag.y}); }}
+          onPointerUp={() => { const drag=dragRef.current; if (drag?.id===item.id) { updateSticker(item.id,{x:drag.x,y:drag.y}); dragRef.current=null; setDragPreview(null); } }}
+          onPointerCancel={() => { dragRef.current=null; setDragPreview(null); }}
+          onClick={() => setSelected(item.id)}>{item.symbol}</button>)}
+      </div>
+      <small>Kéo sticker trên bìa để di chuyển.</small>
       <div className="grid grid-cols-4 gap-1">{stickerChoices.map(symbol => <button type="button" key={symbol} disabled={stickers.length >= 12} aria-label={'Thêm sticker ' + symbol} className="border rounded p-2" onClick={() => { const id = crypto.randomUUID(); saveStickers([...stickers, { id, symbol, x: 50, y: 25, rotation: 0, size: 28 }]); setSelected(id); }}>{symbol}</button>)}</div>
       <div className="flex flex-wrap gap-1">{stickers.map(item => <button type="button" key={item.id} aria-pressed={selected === item.id} className="border rounded p-2" onClick={() => setSelected(item.id)}>{item.symbol}</button>)}</div>
       {activeSticker && <div className="flex flex-col gap-1">
