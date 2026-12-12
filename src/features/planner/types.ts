@@ -21,6 +21,7 @@ export interface PlannerTask {
   status: PlannerTaskStatus;
   priority: PlannerTaskPriority;
   due_date: string | null;
+  start_date: string | null;
   sort_order: number;
   parent_task_id: string | null;
   map_x: number | null;
@@ -29,4 +30,4 @@ export interface PlannerTask {
   updated_at: string;
 }
 export type PlannerProjectInput = Pick<PlannerProject, 'name' | 'description' | 'due_date'>;
-export type PlannerTaskInput = Pick<PlannerTask, 'project_id' | 'title' | 'description' | 'priority' | 'due_date'> & { parent_task_id?: string | null };
+export type PlannerTaskInput = Pick<PlannerTask, 'project_id' | 'title' | 'description' | 'priority' | 'start_date' | 'due_date'> & { parent_task_id?: string | null };
