@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Archive, ArchiveRestore, CalendarCheck, ChevronRight, Copy, Edit3, FileText, Folder, Pin, PinOff, Plus, Search, Settings, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, CalendarCheck, ChevronRight, Copy, Edit3, FileText, Folder, Pin, PinOff, Plus, Search, Settings, Trash2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Folder as FolderRecord, Note } from '@/types';
 import type { ViewType } from '@/lib/navigation';
@@ -13,7 +13,6 @@ import { LiveSearchResults } from '@/components/LiveSearchResults';
 import { getFolderDisplayPath, getFolderHierarchy } from '@/lib/folderHierarchy.js';
 
 interface MobileHomeProps {
-  workspaceId: string;
   notes: Note[];
   folders: FolderRecord[];
   searchQuery: string;
@@ -21,8 +20,8 @@ interface MobileHomeProps {
   onSearchSubmit: (query: string) => void;
   onOpenNote: (id: string) => void;
   onOpenView: (view: ViewType) => void;
+  onOpenFolders: () => void;
   onOpenFolder: (id: string) => void;
-  onAddFolder: (name: string) => void;
   onTogglePin: (id: string) => void;
   onTrash: (id: string) => void;
   onDuplicate: (id: string) => void;
@@ -32,8 +31,7 @@ interface MobileHomeProps {
   onDeleteFolder: (id: string) => void;
 }
 
-export function MobileHome({ workspaceId, notes, folders, searchQuery, onSearchChange, onSearchSubmit, onOpenNote, onOpenView, onOpenFolder, onAddFolder, onTogglePin, onTrash, onDuplicate, onArchive, onMove, onRenameFolder, onDeleteFolder }: MobileHomeProps) {
-  const [createFolderOpen, setCreateFolderOpen] = useState(false);
+export function MobileHome({ notes, folders, searchQuery, onSearchChange, onSearchSubmit, onOpenNote, onOpenView, onOpenFolders, onOpenFolder, onTogglePin, onTrash, onDuplicate, onArchive, onMove, onRenameFolder, onDeleteFolder }: MobileHomeProps) {
   const [contextTarget, setContextTarget] = useState<MobileContextTarget | null>(null);
   const [contextClosing, setContextClosing] = useState(false);
   const [renameFolderTarget, setRenameFolderTarget] = useState<MobileContextTarget | null>(null);
@@ -97,15 +95,9 @@ export function MobileHome({ workspaceId, notes, folders, searchQuery, onSearchC
           <HomeViewRow icon={CalendarCheck} label="Thói quen" iconClass="is-habits" onClick={() => onOpenView({ kind: 'habits' })} />
         </div>
 
-        <section className="tanooki-mobile-home-section" aria-labelledby="tanooki-mobile-home-folders">
-          <div className="tanooki-mobile-home-section-heading">
-            <h1 id="tanooki-mobile-home-folders">Sổ tay</h1>
-            <button type="button" onClick={() => setCreateFolderOpen(true)} aria-label="Thêm sổ tay"><Plus size={20} aria-hidden="true" /></button>
-          </div>
-          {folders.length > 0 ? <div className="grid grid-cols-2 gap-4">
-            {folderHierarchy.filter(({ depth }) => depth === 0).map(({ folder }, index) => <NotebookCard workspaceId={workspaceId} key={`${workspaceId}:${folder.id}`} folder={folder} index={index} count={getMobileHomeFolderCount(notes, folder.id)} onClick={() => onOpenFolder(folder.id)} />)}
-          </div> : <p className="tanooki-mobile-home-empty-folders">Chưa có sổ tay nào.</p>}
-        </section>
+        <div className="tanooki-mobile-home-grouped-card tanooki-mobile-home-habit-entry">
+          <HomeViewRow icon={Folder} label="Sổ tay" count={folders.length} iconClass="is-folder" onClick={onOpenFolders} />
+        </div>
 
         <div className="tanooki-mobile-home-grouped-card tanooki-mobile-home-archive-group">
           <HomeViewRow icon={Archive} label="Lưu trữ" count={counts.archived} iconClass="is-archive" onClick={() => onOpenView({ kind: 'archived' })} />
@@ -114,7 +106,6 @@ export function MobileHome({ workspaceId, notes, folders, searchQuery, onSearchC
       </>}
     </div>
 
-    <MobileCreateFolderSheet open={createFolderOpen} onClose={() => setCreateFolderOpen(false)} onCreate={onAddFolder} />
     <MobileContextPopover target={contextTarget} closing={contextClosing} onClose={() => closeContext()} labelledBy="mobile-home-context-menu">
       {contextTarget?.kind === 'note' ? (() => {
         const note = notes.find((item) => item.id === contextTarget.id && !item.trashed && !item.archived);
@@ -152,11 +143,12 @@ function HomeViewRow({ icon: Icon, label, count, iconClass, onClick }: { icon: L
   </button>;
 }
 
-export function MobileFoldersView({ workspaceId, folders, notes, onOpenFolder, onAddFolder, onRenameFolder, onDeleteFolder }: { workspaceId: string; folders: FolderRecord[]; notes: Note[]; onOpenFolder: (id: string) => void; onAddFolder: (name: string) => void; onRenameFolder: (id: string, name: string) => void; onDeleteFolder: (id: string) => void }) {
+export function MobileFoldersView({ workspaceId, folders, notes, onBack, onOpenFolder, onAddFolder, onRenameFolder, onDeleteFolder }: { workspaceId: string; folders: FolderRecord[]; notes: Note[]; onBack: () => void; onOpenFolder: (id: string) => void; onAddFolder: (name: string) => void; onRenameFolder: (id: string, name: string) => void; onDeleteFolder: (id: string) => void }) {
   const [createOpen, setCreateOpen] = useState(false);
   const [contextTarget, setContextTarget] = useState<MobileContextTarget | null>(null);
   const [contextClosing, setContextClosing] = useState(false);
   const [renameFolderTarget, setRenameFolderTarget] = useState<MobileContextTarget | null>(null);
+  const [editingCoverId, setEditingCoverId] = useState<string | null>(null);
   const contextCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeContext = (afterClose?: () => void) => {
     if (!contextTarget) return;
@@ -178,13 +170,14 @@ export function MobileFoldersView({ workspaceId, folders, notes, onOpenFolder, o
   });
   useEffect(() => () => { if (contextCloseTimer.current) clearTimeout(contextCloseTimer.current); }, []);
   return <div className="tanooki-mobile-page">
-    <header className="tanooki-mobile-page-heading"><div><h1>Sổ tay</h1><p>Ghi chú được sắp xếp theo chủ đề.</p></div><button type="button" aria-label="Tạo sổ tay" onClick={() => setCreateOpen(true)}><Plus size={20} /></button></header>
-      {folderHierarchy.some(({ depth }) => depth === 0) ? <div className="grid grid-cols-2 gap-4 p-4" {...longPressHandlers}>
-      {folderHierarchy.filter(({ depth }) => depth === 0).map(({ folder }, index) => <NotebookCard workspaceId={workspaceId} key={`${workspaceId}:${folder.id}`} folder={folder} index={index} count={getMobileHomeFolderCount(notes, folder.id)} onClick={() => onOpenFolder(folder.id)} />)}
+    <header className="tanooki-mobile-page-heading tanooki-mobile-folders-heading"><button type="button" className="tanooki-mobile-folders-back" aria-label="Quay lại trang chủ" onClick={onBack}><ArrowLeft size={21} aria-hidden="true" /></button><div><h1>Sổ tay</h1><p>Ghi chú được sắp xếp theo chủ đề.</p></div><button type="button" aria-label="Tạo sổ tay" onClick={() => setCreateOpen(true)}><Plus size={20} /></button></header>
+      {folderHierarchy.some(({ depth }) => depth === 0) ? <div className="grid grid-cols-3 gap-3 p-3" {...longPressHandlers}>
+      {folderHierarchy.filter(({ depth }) => depth === 0).map(({ folder }, index) => <NotebookCard workspaceId={workspaceId} key={`${workspaceId}:${folder.id}`} folder={folder} index={index} count={getMobileHomeFolderCount(notes, folder.id)} onClick={() => onOpenFolder(folder.id)} compact showEditButton={false} editingOverride={editingCoverId === folder.id} onEditingOverrideChange={(open) => setEditingCoverId(open ? folder.id : null)} />)}
     </div> : <p className="tanooki-mobile-empty">Chưa có sổ tay nào.</p>}
     <MobileCreateFolderSheet open={createOpen} onClose={() => setCreateOpen(false)} onCreate={onAddFolder} />
     <MobileContextPopover target={contextTarget} closing={contextClosing} onClose={() => closeContext()} labelledBy="mobile-folders-context-menu">
       {contextTarget?.kind === 'folder' && <>
+        <button type="button" role="menuitem" onClick={() => closeContext(() => setEditingCoverId(contextTarget.id))}><Edit3 size={18} /><span>Chỉnh sửa bìa</span></button>
         <button type="button" role="menuitem" onClick={() => closeContext(() => setRenameFolderTarget(contextTarget))}><Edit3 size={18} /><span>Đổi tên</span></button>
         <button type="button" role="menuitem" className="is-danger" onClick={() => { const folder = folders.find((item) => item.id === contextTarget.id); closeContext(() => { if (folder && window.confirm(`Xóa thư mục “${folder.name}”? Ghi chú trực tiếp sẽ được chuyển về Tất cả ghi chú; thư mục con sẽ được chuyển lên cấp cha.`)) onDeleteFolder(folder.id); }); }}><Trash2 size={18} /><span>Xóa thư mục</span></button>
       </>}
@@ -196,7 +189,7 @@ export function MobileFoldersView({ workspaceId, folders, notes, onOpenFolder, o
 const stickerChoices = ['⭐','🌙','🍁','🌸','🐾','🎨','📚','❤️'];
 type CoverSticker = { id: string; symbol: string; x: number; y: number; rotation: number; size: number };
 const notebookColors = ['#925044', '#526b58', '#59647c', '#806344', '#744e78', '#356d72', '#a86b36', '#454545'];
-export function NotebookCard({ workspaceId, folder, index, count, onClick }: { workspaceId: string; folder: FolderRecord; index: number; count: number; onClick: () => void }) {
+export function NotebookCard({ workspaceId, folder, index, count, onClick, compact = false, showEditButton = true, editingOverride, onEditingOverrideChange }: { workspaceId: string; folder: FolderRecord; index: number; count: number; onClick: () => void; compact?: boolean; showEditButton?: boolean; editingOverride?: boolean; onEditingOverrideChange?: (open: boolean) => void }) {
   const storageKey = 'tanooki:notebook-cover:' + encodeURIComponent(workspaceId) + ':' + encodeURIComponent(folder.id);
   const [color, setColor] = useState(() => { try { const saved = localStorage.getItem(storageKey); return saved && notebookColors.includes(saved) ? saved : notebookColors[index % 4]; } catch { return notebookColors[index % 4]; } });
   const readCover = (suffix: string) => { try { return localStorage.getItem(storageKey + suffix) || ''; } catch { return ''; } };
@@ -212,7 +205,9 @@ export function NotebookCard({ workspaceId, folder, index, count, onClick }: { w
   const dragRef = useRef<{ id: string; bounds: DOMRect; x: number; y: number } | null>(null);
   const [dragPreview, setDragPreview] = useState<{ id: string; x: number; y: number } | null>(null);
   const previewStickers = stickers.map(item => dragPreview?.id === item.id ? { ...item, x: dragPreview.x, y: dragPreview.y } : item);
-  const [editing, setEditing] = useState(false);
+  const [internalEditing, setInternalEditing] = useState(false);
+  const editing = editingOverride ?? internalEditing;
+  const changeEditing = (open: boolean) => { if (editingOverride === undefined) setInternalEditing(open); onEditingOverrideChange?.(open); };
   const [error, setError] = useState(false);
   const [cloudReady, setCloudReady] = useState(false);
   const [cloudError, setCloudError] = useState(false);
@@ -257,12 +252,13 @@ export function NotebookCard({ workspaceId, folder, index, count, onClick }: { w
     }, 600);
     return () => window.clearTimeout(timer);
   }, [guest, cloudReady, workspaceId, folder.id, color, coverTitle, coverImage, stickers, writeRetry]);
-  return <div className="min-w-0 flex flex-col gap-2">
+  return <div className={`min-w-0 flex flex-col gap-2${compact ? ' tanooki-mobile-notebook-card is-compact' : ''}`}>
     <button type="button" className="min-w-0 flex flex-col gap-2 text-left rounded-lg" data-mobile-context-kind="folder" data-mobile-context-id={folder.id} data-mobile-context-title={folder.name} data-mobile-context-detail={`${count} ghi chú`} onClick={onClick} aria-label={folder.name}>
-      <span className="relative flex w-full aspect-[3/4] items-center justify-center overflow-hidden rounded-r-lg rounded-l-sm shadow-md p-5" style={{ backgroundColor: color, backgroundImage: coverImage ? 'url(' + coverImage + ')' : undefined, backgroundSize: 'cover', backgroundPosition: 'center', color: '#fff8ed', borderLeft: '9px solid rgba(0,0,0,.18)' }}><span className="w-full border border-white/40 rounded p-3 text-center break-words line-clamp-4" style={{ backgroundColor: coverImage ? "rgba(0,0,0,.55)" : undefined }}>{coverTitle || folder.name}</span>{stickers.map(item => <span key={item.id} aria-hidden="true" className="absolute pointer-events-none" style={{ left: item.x + "%", top: item.y + "%", fontSize: item.size, transform: "translate(-50%, -50%) rotate(" + item.rotation + "deg)" }}>{item.symbol}</span>)}</span>
+      <span className={`relative flex w-full aspect-[3/4] items-center justify-center overflow-hidden rounded-r-lg rounded-l-sm shadow-md ${compact ? 'p-2' : 'p-5'}`} style={{ backgroundColor: color, backgroundImage: coverImage ? 'url(' + coverImage + ')' : undefined, backgroundSize: 'cover', backgroundPosition: 'center', color: '#fff8ed', borderLeft: compact ? '6px solid rgba(0,0,0,.18)' : '9px solid rgba(0,0,0,.18)' }}><span className={`w-full border border-white/40 rounded text-center break-words line-clamp-4 ${compact ? 'p-1' : 'p-3'}`} style={{ backgroundColor: coverImage ? "rgba(0,0,0,.55)" : undefined }}>{coverTitle || folder.name}</span>{stickers.map(item => <span key={item.id} aria-hidden="true" className="absolute pointer-events-none" style={{ left: item.x + "%", top: item.y + "%", fontSize: item.size, transform: "translate(-50%, -50%) rotate(" + item.rotation + "deg)" }}>{item.symbol}</span>)}</span>
       <strong className="truncate w-full">{folder.name}</strong><small style={{ color: 'var(--text-secondary)' }}>{count} ghi chú</small>
     </button>
-    <button type="button" className="text-xs p-2 text-left" disabled={!guest && !cloudReady} aria-expanded={editing} onClick={() => setEditing(v => !v)}>Chỉnh sửa bìa</button>
+    {showEditButton && <button type="button" className="text-xs p-2 text-left" disabled={!guest && !cloudReady} aria-expanded={editing} onClick={() => changeEditing(!editing)}>Chỉnh sửa bìa</button>}
+    {editingOverride !== undefined && editing && <button type="button" className="text-xs p-1 text-left" onClick={() => changeEditing(false)}>Đóng chỉnh sửa bìa</button>}
     {editing && <div className="grid grid-cols-4 gap-2">{notebookColors.map(value => <button type="button" key={value} aria-label={'Màu ' + value} aria-pressed={color === value} className="rounded-full h-9 border" style={{ backgroundColor: value, outline: color === value ? '2px solid currentColor' : undefined }} onClick={() => { try { localStorage.setItem(storageKey, value); setColor(value); setError(false); } catch { setError(true); } }} />)}</div>}
     {editing && <div className="flex flex-col gap-2">
       <label className="text-xs">Tiêu đề bìa<input className="w-full border rounded p-2 bg-transparent" maxLength={80} value={coverTitle} placeholder={folder.name} onChange={event => { const value = event.target.value; try { localStorage.setItem(storageKey + ':title', value); setCoverTitle(value); setError(false); } catch { setError(true); } }} /></label>

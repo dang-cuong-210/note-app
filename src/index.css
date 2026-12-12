@@ -1084,6 +1084,7 @@ input[data-global-search]:focus-visible {
   .tanooki-mobile-home-view-icon { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 12px; background: #F2E8DC; color: var(--tanooki-brown); }
   .tanooki-mobile-home-view-icon.is-trash { background: var(--danger-light); color: var(--danger); }
   .tanooki-mobile-home-view-icon.is-habits { background: var(--danger-light); color: var(--accent); }
+  .tanooki-mobile-home-view-icon.is-folder { background: color-mix(in srgb, var(--tanooki-ochre) 18%, var(--bg)); color: var(--tanooki-ochre); }
   .tanooki-mobile-home-habit-entry { margin-top: 12px; }
   .tanooki-mobile-home-archive-group { margin-top: 14px; }
   .tanooki-mobile-home-empty-folders { border: 1px dashed var(--border); border-radius: 16px; padding: 16px; color: var(--text-tertiary); font-size: 14px; }
@@ -1600,6 +1601,14 @@ input[data-global-search]:focus-visible {
   .tanooki-mobile-editor .noted-inline-attachment, .tanooki-mobile-editor .noted-attachment-item { max-width: 100%; }
   .tanooki-mobile-page-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .tanooki-mobile-page-heading > button { display: grid; width: 42px; height: 42px; flex: none; place-items: center; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-secondary); color: var(--accent); }
+  .tanooki-mobile-folders-heading > div { min-width: 0; flex: 1; }
+  .tanooki-mobile-folders-heading > .tanooki-mobile-folders-back { width: 38px; height: 42px; border-color: transparent; background: transparent; color: var(--text-secondary); }
+  .tanooki-mobile-folders-heading > .tanooki-mobile-folders-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tanooki-mobile-notebook-card.is-compact { gap: 5px; }
+  .tanooki-mobile-notebook-card.is-compact > button { gap: 6px; }
+  .tanooki-mobile-notebook-card.is-compact > button > span:first-child > span { font-size: 11px; line-height: 1.25; }
+  .tanooki-mobile-notebook-card.is-compact > button > strong { font-size: 12px; line-height: 1.25; }
+  .tanooki-mobile-notebook-card.is-compact > button > small { font-size: 10px; }
 
   .tanooki-mobile-sheet-layer { position: fixed; z-index: 110; inset: 0; display: flex; align-items: flex-end; justify-content: center; }
   .tanooki-mobile-sheet-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; background: rgb(37 33 31 / 38%); }

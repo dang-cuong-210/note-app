@@ -544,6 +544,10 @@ function Workspace() {
     setSearchQuery('');
     setSelectedNoteId(null);
   };
+  const openMobileFolders = () => {
+    setMobileDestination('folders');
+    setSelectedNoteId(null);
+  };
   const openMobileFolderFromOverview = (id: string) => {
     const destination = getMobileFolderState(id);
     setView(destination.view);
@@ -694,7 +698,8 @@ function Workspace() {
             onDeleteFolder={data.removeFolder}
           />
         ) : showMobileHome ? (
-          <MobileHome workspaceId={workspaceId}             notes={data.notes}
+          <MobileHome
+            notes={data.notes}
             folders={data.folders}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
@@ -717,8 +722,8 @@ function Workspace() {
               }
               handleViewChange(destination);
             }}
+            onOpenFolders={openMobileFolders}
             onOpenFolder={openMobileFolderFromOverview}
-            onAddFolder={data.addFolder}
             onTogglePin={data.togglePin}
             onTrash={handleTrash}
             onDuplicate={handleDuplicate}
@@ -728,8 +733,11 @@ function Workspace() {
             onDeleteFolder={deleteMobileWorkspaceFolder}
           />
         ) : showMobileFolders ? (
-          <MobileFoldersView workspaceId={workspaceId}             folders={data.folders}
+          <MobileFoldersView
+            workspaceId={workspaceId}
+            folders={data.folders}
             notes={data.notes}
+            onBack={openMobileHome}
             onOpenFolder={openMobileFolderFromOverview}
             onAddFolder={data.addFolder}
             onRenameFolder={data.renameFolder}
