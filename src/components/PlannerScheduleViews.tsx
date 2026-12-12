@@ -1,4 +1,4 @@
-import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Circle, Plus } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, Circle, Plus } from 'lucide-react';
 import { getPlannerCalendarDays, getPlannerDayAgenda, getPlannerMonthBounds, getPlannerTimeline } from '@/features/planner/calendarModel.mjs';
 import type { PlannerTask } from '@/features/planner/types';
 
