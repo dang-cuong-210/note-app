@@ -2520,3 +2520,58 @@ input[data-global-search]:focus-visible {
     .tanooki-planner-timeline-content { padding-right: 0; }
   }
 }
+
+
+/* Planner Phase 5 — privacy-first AI planning and linked Notes. */
+@layer components {
+  .tanooki-planner-ai-assist { margin: 0 0 21px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg); overflow: hidden; }
+  .tanooki-planner-ai-toggle { display: flex; width: 100%; min-height: 66px; align-items: center; gap: 12px; padding: 12px 15px; text-align: left; color: var(--accent); }
+  .tanooki-planner-ai-toggle > span { display: grid; flex: 1; min-width: 0; gap: 4px; }
+  .tanooki-planner-ai-toggle strong { color: var(--text); font-size: 14px; font-weight: 750; }
+  .tanooki-planner-ai-toggle small { color: var(--text-tertiary); font-size: 11px; line-height: 1.3; }
+  .tanooki-planner-ai-body { display: grid; gap: 14px; border-top: 1px solid var(--border); padding: 16px; }
+  .tanooki-planner-ai-body label { display: grid; min-width: 0; gap: 7px; font-size: 12px; font-weight: 700; color: var(--text); }
+  .tanooki-planner-ai-body textarea { display: block; width: 100%; min-height: 110px; resize: vertical; border: 1px solid var(--border); border-radius: 11px; background: var(--bg-secondary); color: var(--text); padding: 11px; font-size: 12px; line-height: 1.6; font-weight: 400; overflow-wrap: anywhere; }
+  .tanooki-planner-ai-privacy { display: flex; align-items: flex-start; gap: 8px; border-radius: 11px; background: var(--accent-light); padding: 11px; color: var(--text-secondary); font-size: 12px; line-height: 1.55; }
+  .tanooki-planner-ai-privacy svg { flex: none; color: var(--accent); }
+  .tanooki-planner-ai-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tanooki-planner-ai-actions > button, .tanooki-planner-ai-actions > a { display: inline-flex; min-height: 43px; align-items: center; gap: 7px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 13px; color: var(--accent); font-size: 12px; font-weight: 700; text-decoration: none; }
+  .tanooki-planner-ai-body [role="alert"], .tanooki-planner-ai-error { margin: 0; color: var(--danger); font-size: 12px; line-height: 1.5; }
+  .tanooki-planner-ai-review { display: grid; gap: 12px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .tanooki-planner-ai-review > div:first-child { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--accent); font-size: 13px; }
+  .tanooki-planner-ai-review > div:first-child small { color: var(--text-tertiary); font-weight: 500; }
+  .tanooki-planner-ai-review ul { display: grid; max-height: 320px; gap: 7px; overflow-y: auto; padding: 0; margin: 0; list-style: none; }
+  .tanooki-planner-ai-review li { display: grid; gap: 3px; border-radius: 9px; background: var(--bg-secondary); padding: 10px; }
+  .tanooki-planner-ai-review li strong { color: var(--text); font-size: 13px; overflow-wrap: anywhere; }
+  .tanooki-planner-ai-review li span { color: var(--text-secondary); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tanooki-planner-ai-review li small { color: var(--text-tertiary); font-size: 11px; }
+  .tanooki-planner-ai-review > button { justify-self: start; }
+  .tanooki-planner-ai-success { display: flex; align-items: center; gap: 6px; color: var(--accent); font-size: 12px; }
+  .tanooki-planner-ai-tip { margin: 0; border-top: 1px solid var(--border); padding-top: 10px; color: var(--text-tertiary); font-size: 11px; line-height: 1.5; }
+  .tanooki-planner-notes { display: grid; gap: 11px; border: 1px solid var(--border); border-radius: 13px; background: var(--bg-secondary); padding: 13px; }
+  .tanooki-planner-notes-heading, .tanooki-planner-notes-heading > div { display: flex; align-items: center; gap: 8px; }
+  .tanooki-planner-notes-heading { justify-content: space-between; flex-wrap: wrap; }
+  .tanooki-planner-notes-heading > div { color: var(--accent); }
+  .tanooki-planner-notes-heading strong { color: var(--text); font-size: 13px; }
+  .tanooki-planner-notes-heading small { color: var(--text-tertiary); font-size: 11px; }
+  .tanooki-planner-notes-heading > button { min-height: 40px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); padding: 8px 10px; color: var(--accent); font-size: 12px; font-weight: 700; }
+  .tanooki-planner-notes > p, .tanooki-planner-notes > small, .tanooki-planner-notes-tip { margin: 0; color: var(--text-tertiary); font-size: 11px; line-height: 1.5; }
+  .tanooki-planner-linked-notes { display: grid; gap: 5px; }
+  .tanooki-planner-linked-notes > div { display: flex; align-items: center; gap: 5px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 3px 5px; }
+  .tanooki-planner-linked-note-open { display: flex; flex: 1; min-height: 40px; min-width: 0; align-items: center; gap: 8px; padding: 7px; color: var(--accent); text-align: left; }
+  .tanooki-planner-linked-note-open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 700; }
+  .tanooki-planner-linked-notes > div > button:last-child { width: 40px; height: 40px; display: grid; flex: none; place-items: center; color: var(--text-tertiary); }
+  .tanooki-planner-linked-notes > div button:disabled { opacity: .4; }
+  .tanooki-planner-note-picker { display: grid; gap: 10px; }
+  .tanooki-planner-note-picker label { display: grid; gap: 6px; color: var(--text-secondary); font-size: 12px; }
+  .tanooki-planner-note-picker input, .tanooki-planner-note-picker select { width: 100%; min-height: 44px; min-width: 0; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); padding: 9px 10px; color: var(--text); font-size: 14px; }
+  .tanooki-planner-note-picker small { color: var(--text-tertiary); font-size: 11px; line-height: 1.5; }
+  .tanooki-planner-note-picker > div { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tanooki-planner-note-picker > div button { min-height: 40px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); padding: 8px 13px; color: var(--accent); font-size: 12px; font-weight: 700; }
+  .tanooki-planner-note-picker button:disabled { opacity: .4; }
+  @media (max-width: 600px) {
+    .tanooki-planner-ai-body { padding: 12px; }
+    .tanooki-planner-ai-review > button { width: 100%; }
+    .tanooki-planner-notes { padding: 11px; }
+  }
+}
