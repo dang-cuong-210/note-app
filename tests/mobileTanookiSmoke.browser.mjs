@@ -92,7 +92,6 @@ try {
 
   // 2. Planner: create a guest project and task; visit every mobile view.
   await page.getByRole('button', { name: 'Quay lại trang chủ' }).click();
-  await page.getByRole('button', { name: 'Thêm', exact: true }).click();
   await page.getByRole('button', { name: 'Planner', exact: true }).click();
   await page.getByRole('heading', { name: 'Dự án của tôi' }).waitFor();
   await page.getByRole('button', { name: 'Dự án mới' }).click();
@@ -113,7 +112,6 @@ try {
       && data.tasks?.some((task) => task.title === 'QA task trên điện thoại');
   });
   await page.reload();
-  await page.getByRole('button', { name: 'Thêm', exact: true }).click();
   await page.getByRole('button', { name: 'Planner', exact: true }).click();
   await page.getByRole('button', { name: /QA Phone Planner/ }).click();
   await page.locator('.tanooki-planner-task-card').filter({ hasText: 'QA task trên điện thoại' }).waitFor();
