@@ -179,7 +179,7 @@ export function MobileFoldersView({ workspaceId, folders, notes, onBack, onOpenF
       {folderHierarchy.some(({ depth }) => depth === 0) ? <div className="grid grid-cols-3 gap-3 p-3" {...longPressHandlers}>
       {folderHierarchy.filter(({ depth }) => depth === 0).map(({ folder }, index) => <NotebookCard workspaceId={workspaceId} key={`${workspaceId}:${folder.id}`} folder={folder} index={index} count={getMobileHomeFolderCount(notes, folder.id)} onClick={() => onOpenFolder(folder.id)} compact showEditButton={false} editingOverride={editingCoverId === folder.id} onEditingOverrideChange={(open) => setEditingCoverId(open ? folder.id : null)} />)}
     </div> : <p className="tanooki-mobile-empty">Chưa có sổ tay nào.</p>}
-    <MobileCreateFolderSheet open={createOpen} onClose={() => setCreateOpen(false)} onCreate={onAddFolder} />
+    <MobileCreateFolderSheet open={createOpen} onClose={() => setCreateOpen(false)} onCreate={onAddFolder} title="Tạo sổ tay" />
     <MobileContextPopover target={contextTarget} closing={contextClosing} onClose={() => closeContext()} labelledBy="mobile-folders-context-menu">
       {contextTarget?.kind === 'folder' && <>
         <button type="button" role="menuitem" onClick={() => closeContext(() => setEditingCoverId(contextTarget.id))}><Edit3 size={18} /><span>Chỉnh sửa bìa</span></button>
