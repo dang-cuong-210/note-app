@@ -30,4 +30,10 @@ export interface PlannerTask {
   updated_at: string;
 }
 export type PlannerProjectInput = Pick<PlannerProject, 'name' | 'description' | 'due_date'>;
+export interface PlannerNoteLink {
+  task_id: string;
+  note_id: string;
+  user_id: string;
+  created_at: string;
+}
 export type PlannerTaskInput = Pick<PlannerTask, 'project_id' | 'title' | 'description' | 'priority' | 'start_date' | 'due_date'> & { parent_task_id?: string | null };
