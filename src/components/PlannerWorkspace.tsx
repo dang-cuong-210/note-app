@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   ArrowLeft, CalendarDays, CheckCircle2, ChevronRight, Circle, ClipboardList,
   Columns3, Edit3, FolderKanban, GitBranch, LayoutList, LoaderCircle,
-  Plus, RotateCw, Trash2, X,
+  Plus, RotateCw, Trash2,
 } from 'lucide-react';
 import { TanookiMark } from '@/components/TanookiBrand';
 import { usePlannerData } from '@/features/planner/usePlannerData';
