@@ -346,7 +346,11 @@ export function NotebookCard({ workspaceId, folder, index, count, onClick, compa
       <div className="grid grid-cols-4 gap-1">{stickerChoices.map(symbol => <button type="button" key={symbol} disabled={stickers.length >= 12} aria-label={'Thêm sticker ' + symbol} className="border rounded p-2" onClick={() => { const id = crypto.randomUUID(); saveStickers([...stickers, { id, symbol, x: 50, y: 25, rotation: 0, size: 28 }]); setSelected(id); }}>{symbol}</button>)}</div>
       <div className="flex flex-wrap gap-1">{stickers.map(item => <button type="button" key={item.id} aria-pressed={selected === item.id} className="border rounded p-2" onClick={() => setSelected(item.id)}>{item.symbol}</button>)}</div>
       {activeSticker && <div className="flex flex-col gap-1">
-        {([{ key: 'x', label: 'Ngang', min: 10, max: 90 }, { key: 'y', label: 'Dọc', min: 10, max: 90 }, { key: 'rotation', label: 'Xoay', min: -180, max: 180 }, { key: 'size', label: 'Kích thước', min: 16, max: 56 }] as const).map(control => <label key={control.key} className="text-xs">{control.label}<input className="w-full" type="range" min={control.min} max={control.max} value={activeSticker[control.key]} onChange={event => updateSticker(activeSticker.id, { [control.key]: Number(event.target.value) })} /></label>)}
+        {([{ key: 'size', label: 'Kích thước', min: 16, max: 56 }, { key: 'rotation', label: 'Xoay', min: -180, max: 180 }] as const).map(control => <label key={control.key} className="text-xs">{control.label}<input className="w-full" type="range" min={control.min} max={control.max} value={activeSticker[control.key]} onChange={event => updateSticker(activeSticker.id, { [control.key]: Number(event.target.value) })} /></label>)}
+        <details className="tanooki-notebook-editor-advanced">
+          <summary>Vị trí chính xác (tùy chọn)</summary>
+          {([{ key: 'x', label: 'Ngang' }, { key: 'y', label: 'Dọc' }] as const).map(control => <label key={control.key} className="text-xs">{control.label}<input className="w-full" type="range" min={10} max={90} value={activeSticker[control.key]} onChange={event => updateSticker(activeSticker.id, { [control.key]: Number(event.target.value) })} /></label>)}
+        </details>
         <button type="button" className="text-xs text-left" onClick={() => { saveStickers(stickers.filter(item => item.id !== activeSticker.id)); setSelected(null); }}>Xóa sticker</button>
       </div>}
     </div>
