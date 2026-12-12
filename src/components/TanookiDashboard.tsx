@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NotebookCard } from '@/components/MobileHome';
-import { Archive, ArchiveRestore, ArrowRight, Clock3, Copy, FileText, Folder as FolderIcon, MoreHorizontal, Pin, PinOff, Search, Share2, Tag as TagIcon, Trash2, ChevronRight } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowRight, Clock3, Copy, FileText, FolderKanban, Folder as FolderIcon, MoreHorizontal, Pin, PinOff, Search, Share2, Tag as TagIcon, Trash2, ChevronRight } from 'lucide-react';
 import type { Folder, Note, TagInfo } from '@/types';
 import type { ViewType } from '@/lib/navigation';
 import { formatTime, getAllTags, getPreview, htmlToText, noteHasTag } from '@/lib/utils';
@@ -86,6 +86,7 @@ export function TanookiDashboard({ workspaceId, notes, folders, searchQuery, onS
       <div>
         <h1 className="text-3xl font-bold tracking-tight">{greeting()}</h1>
         <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>Tiếp tục viết, tiếp tục sáng tạo.</p>
+        <button type="button" className="tanooki-dashboard-planner-link" onClick={() => onViewChange({ kind: 'planner' })}><FolderKanban size={17} aria-hidden="true" /> Mở Planner</button>
       </div>
       <div className="tanooki-dashboard-search relative w-full max-w-md">
         <label htmlFor="tanooki-dashboard-search" className="sr-only">Tìm kiếm ghi chú</label>

@@ -75,5 +75,5 @@ test('membership changes reconcile tags and folders as well as archive and pin',
 test('desktop reconciliation does not alter mobile selection behavior', async () => {
   const { readFile } = await import('node:fs/promises');
   const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
-  assert.match(app, /if \(!data\.loaded \|\| !isDesktop \|\| view\.kind === 'home' \|\| view\.kind === 'settings' \|\| view\.kind === 'habits'\) return/);
+  assert.match(app, /if \(!data\.loaded \|\| !isDesktop \|\| view\.kind === 'home' \|\| view\.kind === 'settings' \|\| view\.kind === 'habits' \|\| view\.kind === 'planner'\) return/);
 });

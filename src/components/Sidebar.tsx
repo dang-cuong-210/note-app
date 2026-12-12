@@ -13,6 +13,7 @@ import {
   X,
   LogOut,
   MoreHorizontal,
+  FolderKanban,
   Search,
 } from 'lucide-react';
 import type { Folder, Note } from '@/types';
@@ -153,6 +154,7 @@ export function Sidebar({
           {navItem(<FileText size={18} />, 'Tất cả ghi chú', { kind: 'all' }, activeNotes.filter((n) => !n.archived).length, isActive({ kind: 'all' }))}
           {navItem(<Pin size={18} />, 'Đã ghim', { kind: 'pinned' }, pinnedCount, isActive({ kind: 'pinned' }))}
           {navItem(<Archive size={18} />, 'Đã lưu trữ', { kind: 'archived' }, archivedCount, isActive({ kind: 'archived' }))}
+          {navItem(<FolderKanban size={18} />, 'Planner', { kind: 'planner' }, undefined, isActive({ kind: 'planner' }))}
         </div>
 
         {/* Folders */}

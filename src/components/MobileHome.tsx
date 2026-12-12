@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Archive, ArchiveRestore, ArrowLeft, CalendarCheck, Check, ChevronRight, Copy, Edit3, FileText, Folder, Palette, Pin, PinOff, Plus, Search, Settings, Sparkles, Trash2, X } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, CalendarCheck, Check, ChevronRight, Copy, Edit3, FileText, Folder, FolderKanban, Palette, Pin, PinOff, Plus, Search, Settings, Sparkles, Trash2, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Folder as FolderRecord, Note } from '@/types';
 import type { ViewType } from '@/lib/navigation';
@@ -94,6 +94,10 @@ export function MobileHome({ notes, folders, searchQuery, onSearchChange, onSear
 
         <div className="tanooki-mobile-home-grouped-card tanooki-mobile-home-habit-entry">
           <HomeViewRow icon={CalendarCheck} label="Thói quen" iconClass="is-habits" onClick={() => onOpenView({ kind: 'habits' })} />
+        </div>
+
+        <div className="tanooki-mobile-home-grouped-card tanooki-mobile-home-habit-entry">
+          <HomeViewRow icon={FolderKanban} label="Planner" iconClass="is-planner" onClick={() => onOpenView({ kind: 'planner' })} />
         </div>
 
         <div className="tanooki-mobile-home-grouped-card tanooki-mobile-home-habit-entry">

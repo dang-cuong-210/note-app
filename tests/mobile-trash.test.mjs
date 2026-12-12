@@ -9,7 +9,7 @@ const retention = await readFile(new URL('../src/lib/trashRetention.js', import.
 
 test('mobile Recently Deleted uses a dedicated responsive screen and returns to Home', () => {
   assert.match(app, /mobileTrashMode=\{!isDesktop && view\.kind === 'trash'\}/);
-  assert.match(app, /const showEditor = view\.kind !== 'settings' && view\.kind !== 'habits' && view\.kind !== 'trash'/);
+  assert.match(app, /const showEditor = view\.kind !== 'settings' && view\.kind !== 'habits' && view\.kind !== 'planner' && view\.kind !== 'trash'/);
   assert.match(app, /onBackToHome=\{openMobileHome\}/);
   assert.match(app, /mobileDestination !== 'all' && view\.kind !== 'trash'/);
   assert.match(noteList, /mobileTrashMode && <header className="tanooki-mobile-trash-header"/);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Archive, CalendarCheck, Clock3, FileText, Folder as FolderIcon, LogOut, MoreHorizontal, Pin, Plus, Search, Settings as SettingsIcon, Tag as TagIcon, Trash2 } from 'lucide-react';
+import { Archive, CalendarCheck, Clock3, FolderKanban, FileText, Folder as FolderIcon, LogOut, MoreHorizontal, Pin, Plus, Search, Settings as SettingsIcon, Tag as TagIcon, Trash2 } from 'lucide-react';
 import { TanookiMark } from '@/components/TanookiBrand';
 import type { Folder, Note } from '@/types';
 import type { ViewType } from '@/lib/navigation';
@@ -31,6 +31,7 @@ const navItems = [
   { label: 'Đã ghim', icon: Pin, view: { kind: 'pinned' } as ViewType, count: 'pinned' },
   { label: 'Gần đây', icon: Clock3, view: { kind: 'recent' } as ViewType },
   { label: 'Thói quen', icon: CalendarCheck, view: { kind: 'habits' } as ViewType },
+  { label: 'Planner', icon: FolderKanban, view: { kind: 'planner' } as ViewType },
   { label: 'Lưu trữ', icon: Archive, view: { kind: 'archived' } as ViewType, count: 'archived' },
   { label: 'Thùng rác', icon: Trash2, view: { kind: 'trash' } as ViewType, count: 'trash' },
 ];
