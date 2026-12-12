@@ -10,6 +10,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { DesktopSidebar } from '@/components/DesktopSidebar';
 import { TanookiDashboard } from '@/components/TanookiDashboard';
 import { HabitTrackerDashboard } from '@/components/HabitTrackerDashboard';
+import { PlannerWorkspace } from '@/components/PlannerWorkspace';
 import { getPushReminderIntent } from '@/features/habits/pushNavigation.js';
 import { NoteList } from '@/components/NoteList';
 import { NoteEditor } from '@/components/NoteEditor';
@@ -207,7 +208,7 @@ function Workspace() {
   // Keep desktop selection inside the active note-list view, including when
   // note actions change membership (pin, archive, folder, or tag).
   useLayoutEffect(() => {
-    if (!data.loaded || !isDesktop || view.kind === 'home' || view.kind === 'settings' || view.kind === 'habits') return;
+    if (!data.loaded || !isDesktop || view.kind === 'home' || view.kind === 'settings' || view.kind === 'habits' || view.kind === 'planner') return;
     const nextSelectedNoteId = reconcileDesktopSelection({
       notes: data.notes,
       view,
@@ -275,7 +276,7 @@ function Workspace() {
     }
   }, []);
 
-  const editorVisible = Boolean(selectedNoteId) && view.kind !== 'settings' && view.kind !== 'habits' && view.kind !== 'trash' &&
+  const editorVisible = Boolean(selectedNoteId) && view.kind !== 'settings' && view.kind !== 'habits' && view.kind !== 'planner' && view.kind !== 'trash' &&
     !(isDesktop && view.kind === 'home') &&
     !( !isDesktop && (mobileDestination === 'folders' || mobileDestination === 'more' || (mobileDestination === 'home' && view.kind === 'home')) );
   const activeEditorSessionRef = useRef<{ id: string | null; visible: boolean }>({ id: null, visible: false });
@@ -300,7 +301,7 @@ function Workspace() {
     setView(v);
     setMobileDestination(getMobileDestinationAfterView(v));
     if (v.kind !== 'settings') setSearchQuery('');
-    if (v.kind === 'settings' || v.kind === 'habits' || v.kind === 'home' || v.kind === 'recent' || v.kind === 'folder') setSelectedNoteId(null);
+    if (v.kind === 'settings' || v.kind === 'habits' || v.kind === 'planner' || v.kind === 'home' || v.kind === 'recent' || v.kind === 'folder') setSelectedNoteId(null);
   };
 
   const handleSearchSubmit = (query: string) => {
@@ -525,12 +526,13 @@ function Workspace() {
   const showHome = view.kind === 'home' && isDesktop;
   const showMobileHome = !isDesktop && mobileDestination === 'home' && view.kind === 'home';
   const showMobileFolders = !isDesktop && mobileDestination === 'folders';
-  const showMobileMore = !isDesktop && mobileDestination === 'more' && view.kind !== 'settings' && view.kind !== 'habits';
+  const showMobileMore = !isDesktop && mobileDestination === 'more' && view.kind !== 'settings' && view.kind !== 'habits' && view.kind !== 'planner';
   const showMobileWorkspace = !isDesktop && !selectedNoteId && mobileDestination === 'search' && (view.kind === 'folder' || view.kind === 'archived');
   const showHabits = view.kind === 'habits';
-  const showEditor = view.kind !== 'settings' && view.kind !== 'habits' && view.kind !== 'trash' && !showHome && !showMobileHome && !showMobileFolders && !showMobileMore && !showMobileWorkspace;
+  const showPlanner = view.kind === 'planner';
+  const showEditor = view.kind !== 'settings' && view.kind !== 'habits' && view.kind !== 'planner' && view.kind !== 'trash' && !showHome && !showMobileHome && !showMobileFolders && !showMobileMore && !showMobileWorkspace;
   const showSettings = view.kind === 'settings';
-  const showMobileBottomNav = !showHabits && !showSettings && shouldShowMobileBottomNav(isDesktop, selectedNoteId, view) && mobileDestination !== 'all' && view.kind !== 'trash' && view.kind !== 'recent' && !showMobileWorkspace;
+  const showMobileBottomNav = !showHabits && !showPlanner && !showSettings && shouldShowMobileBottomNav(isDesktop, selectedNoteId, view) && mobileDestination !== 'all' && view.kind !== 'trash' && view.kind !== 'recent' && !showMobileWorkspace;
 
   const openMobileSearch = () => {
     setMobileDestination('search');
@@ -680,6 +682,8 @@ function Workspace() {
 
         {showHabits && user ? (
           <HabitTrackerDashboard userId={user.id} onBackToHome={openMobileHome} initialHabitId={pushHabitId} />
+        ) : showPlanner ? (
+          <PlannerWorkspace userId={user?.id ?? null} onBackToHome={openMobileHome} />
         ) : showHome ? (
           <TanookiDashboard workspaceId={workspaceId}             notes={data.notes}
             folders={data.folders}
