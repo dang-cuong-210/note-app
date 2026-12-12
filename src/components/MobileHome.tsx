@@ -1,3 +1,4 @@
+import { supabase } from '@/lib/supabase';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Archive, ArchiveRestore, CalendarCheck, ChevronRight, Copy, Edit3, FileText, Folder, Pin, PinOff, Plus, Search, Settings, Trash2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -213,12 +214,55 @@ export function NotebookCard({ workspaceId, folder, index, count, onClick }: { w
   const previewStickers = stickers.map(item => dragPreview?.id === item.id ? { ...item, x: dragPreview.x, y: dragPreview.y } : item);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState(false);
+  const [cloudReady, setCloudReady] = useState(false);
+  const [cloudError, setCloudError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [writeRetry, setWriteRetry] = useState(0);
+  const guest = workspaceId === 'tanooki-guest';
+  useEffect(() => {
+    if (guest) return;
+    let cancelled = false;
+    setCloudReady(false);
+    setCloudError(false);
+    void (async () => {
+      try {
+        const { data, error } = await supabase.from('notebook_covers').select('color,title,image,stickers').eq('user_id', workspaceId).eq('folder_id', folder.id).maybeSingle();
+        if (cancelled) return;
+        if (error) throw error;
+        if (data) {
+          setColor(data.color); setCoverTitle(data.title); setCoverImage(data.image);
+          setStickers(Array.isArray(data.stickers) ? data.stickers : []);
+          try { localStorage.setItem(storageKey,data.color); localStorage.setItem(storageKey+':title',data.title); localStorage.setItem(storageKey+':image',data.image); localStorage.setItem(storageKey+':stickers',JSON.stringify(data.stickers)); } catch { setError(true); }
+        }
+        setCloudReady(true);
+      } catch { if (!cancelled) setCloudError(true); }
+    })();
+    return () => { cancelled = true; };
+  }, [guest, workspaceId, folder.id, storageKey, retry]);
+  const cloudQueue = useRef<Promise<void>>(Promise.resolve());
+  const lastCloudPayload = useRef('');
+  useEffect(() => {
+    if (guest || !cloudReady) return;
+    const payload = { user_id: workspaceId, folder_id: folder.id, color, title: coverTitle, image: coverImage, stickers, updated_at: new Date().toISOString() };
+    const signature = JSON.stringify([color,coverTitle,coverImage,stickers]);
+    if (signature === lastCloudPayload.current) return;
+    const timer = window.setTimeout(() => {
+      cloudQueue.current = cloudQueue.current.catch(() => {}).then(async () => {
+        try {
+          const { error } = await supabase.from('notebook_covers').upsert(payload, { onConflict: 'user_id,folder_id' });
+          if (error) throw error;
+          lastCloudPayload.current = signature; setCloudError(false);
+        } catch { setCloudError(true); }
+      });
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [guest, cloudReady, workspaceId, folder.id, color, coverTitle, coverImage, stickers, writeRetry]);
   return <div className="min-w-0 flex flex-col gap-2">
     <button type="button" className="min-w-0 flex flex-col gap-2 text-left rounded-lg" data-mobile-context-kind="folder" data-mobile-context-id={folder.id} data-mobile-context-title={folder.name} data-mobile-context-detail={`${count} ghi chú`} onClick={onClick} aria-label={folder.name}>
       <span className="relative flex w-full aspect-[3/4] items-center justify-center overflow-hidden rounded-r-lg rounded-l-sm shadow-md p-5" style={{ backgroundColor: color, backgroundImage: coverImage ? 'url(' + coverImage + ')' : undefined, backgroundSize: 'cover', backgroundPosition: 'center', color: '#fff8ed', borderLeft: '9px solid rgba(0,0,0,.18)' }}><span className="w-full border border-white/40 rounded p-3 text-center break-words line-clamp-4" style={{ backgroundColor: coverImage ? "rgba(0,0,0,.55)" : undefined }}>{coverTitle || folder.name}</span>{stickers.map(item => <span key={item.id} aria-hidden="true" className="absolute pointer-events-none" style={{ left: item.x + "%", top: item.y + "%", fontSize: item.size, transform: "translate(-50%, -50%) rotate(" + item.rotation + "deg)" }}>{item.symbol}</span>)}</span>
       <strong className="truncate w-full">{folder.name}</strong><small style={{ color: 'var(--text-secondary)' }}>{count} ghi chú</small>
     </button>
-    <button type="button" className="text-xs p-2 text-left" aria-expanded={editing} onClick={() => setEditing(v => !v)}>Chỉnh sửa bìa</button>
+    <button type="button" className="text-xs p-2 text-left" disabled={!guest && !cloudReady} aria-expanded={editing} onClick={() => setEditing(v => !v)}>Chỉnh sửa bìa</button>
     {editing && <div className="grid grid-cols-4 gap-2">{notebookColors.map(value => <button type="button" key={value} aria-label={'Màu ' + value} aria-pressed={color === value} className="rounded-full h-9 border" style={{ backgroundColor: value, outline: color === value ? '2px solid currentColor' : undefined }} onClick={() => { try { localStorage.setItem(storageKey, value); setColor(value); setError(false); } catch { setError(true); } }} />)}</div>}
     {editing && <div className="flex flex-col gap-2">
       <label className="text-xs">Tiêu đề bìa<input className="w-full border rounded p-2 bg-transparent" maxLength={80} value={coverTitle} placeholder={folder.name} onChange={event => { const value = event.target.value; try { localStorage.setItem(storageKey + ':title', value); setCoverTitle(value); setError(false); } catch { setError(true); } }} /></label>
@@ -245,6 +289,7 @@ export function NotebookCard({ workspaceId, folder, index, count, onClick }: { w
         <button type="button" className="text-xs text-left" onClick={() => { saveStickers(stickers.filter(item => item.id !== activeSticker.id)); setSelected(null); }}>Xóa sticker</button>
       </div>}
     </div>}
+    {cloudError && <div role="alert" className="text-xs">Chưa đồng bộ bìa. <button type="button" onClick={() => { if (cloudReady) { lastCloudPayload.current = ""; setWriteRetry(v => v+1); } else setRetry(v => v+1); }}>Thử lại</button></div>}
     {error && <small role="alert">Không thể lưu bìa. Kiểm tra định dạng, kích thước ảnh hoặc dung lượng thiết bị.</small>}
   </div>;
 }
