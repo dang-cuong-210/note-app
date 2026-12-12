@@ -131,7 +131,7 @@ test('adding start_date preserves existing tasks, RLS and the graph schema', asy
     await db.query('insert into public.planner_tasks(id,project_id,user_id,title,due_date) values($1,$2,$3::uuid,$4,$5::date)',
       [rowId,project,owner,'Existing task','2026-12-23']);
   });
-  await runMigration('20261212090000_planner_timeline_calendar.sql');
+  await runMigration('20261212052135_planner_timeline_calendar.sql');
   await asUser(owner,async()=>{
     const original=await db.query('select start_date::text as start_date,due_date::text as due_date,title,map_x,parent_task_id from public.planner_tasks where id=$1',[rowId]);
     assert.equal(original.rows[0].start_date,null);
