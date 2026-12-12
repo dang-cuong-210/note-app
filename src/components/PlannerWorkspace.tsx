@@ -6,11 +6,14 @@ import {
 } from 'lucide-react';
 import { TanookiMark } from '@/components/TanookiBrand';
 import { usePlannerData } from '@/features/planner/usePlannerData';
+import { PlannerKanbanBoard } from '@/components/PlannerKanbanBoard';
+import { PlannerMindMap } from '@/components/PlannerMindMap';
+import { kanbanMovePatch, mayParentPlannerTask } from '@/features/planner/graphModel.mjs';
 import {
-  getPlannerProgress, getPlannerDeadlineLabel, getPlannerBoardGroups,
+  getPlannerProgress, getPlannerDeadlineLabel,
   getProjectPlannerTasks, plannerToday, validatePlannerProject, validatePlannerTask,
 } from '@/features/planner/plannerModel.mjs';
-import type { PlannerProject, PlannerTask, PlannerTaskPriority, PlannerTaskStatus } from '@/features/planner/types';
+import type { PlannerTask, PlannerTaskPriority, PlannerTaskStatus } from '@/features/planner/types';
 
 interface PlannerWorkspaceProps {
   userId: string | null;
@@ -67,33 +70,6 @@ function TaskCard({ task, busy, onStatus, onEdit, onDelete }: {
   </article>;
 }
 
-/** Initial visual mind-map overview: shares the same task records, not separate fake nodes. */
-function PlannerMapPreview({ project, tasks, onEditTask }: {
-  project: PlannerProject;
-  tasks: PlannerTask[];
-  onEditTask: (task: PlannerTask) => void;
-}) {
-  const groups = getPlannerBoardGroups(tasks);
-  return <section className="tanooki-planner-map" aria-label="Sơ đồ tổng quan dự án">
-    <div className="tanooki-planner-map-root">
-      <GitBranch size={20} aria-hidden="true" /><strong>{project.name}</strong>
-      <span>{getPlannerProgress(tasks).percent}% hoàn thành</span>
-    </div>
-    <div className="tanooki-planner-map-groups">
-      {groups.map(group => <div key={group.status} className="tanooki-planner-map-branch">
-        <h3>{group.label} <span>{group.tasks.length}</span></h3>
-        {group.tasks.length ? group.tasks.map(task =>
-          <button type="button" key={task.id} onClick={() => onEditTask(task)}
-            title={'Sửa công việc ' + task.title} className="tanooki-planner-map-node">
-            {task.title}<small>{task.due_date ? prettyDate(task.due_date) : 'Chưa có hạn'}</small>
-          </button>
-        ) : <p>Chưa có công việc</p>}
-      </div>)}
-    </div>
-    <p className="tanooki-planner-map-note">Bản sơ đồ xem nhanh từ các công việc. Mind Map với nhánh con tùy chỉnh sẽ được phát triển ở giai đoạn riêng.</p>
-  </section>;
-}
-
 export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps) {
   const planner = usePlannerData(userId);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
@@ -107,6 +83,8 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
   const [creatingTask, setCreatingTask] = useState(false);
   const [taskDraft, setTaskDraft] = useState<TaskDraft>(emptyTask);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [newTaskParentId, setNewTaskParentId] = useState<string | null>(null);
+  const [returnToMode, setReturnToMode] = useState<'list' | 'board' | 'map'>('list');
   const [formError, setFormError] = useState<string | null>(null);
 
   const selected = planner.projects.find(p => p.id === selectedProjectId);
@@ -123,6 +101,7 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
     setProjectEditing(false);
     setCreatingTask(false);
     setEditingTaskId(null);
+    setNewTaskParentId(null);
     setTaskDraft(emptyTask());
     setMode('list');
     clearFormError();
@@ -160,9 +139,12 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
     if (!window.confirm('Xóa dự án “' + selected.name + '” cùng ' + projectTasks.length + ' công việc? Không thể hoàn tác.')) return;
     if (await planner.deleteProject(selected.id)) closeProject();
   };
-  const startTask = () => { setEditingTaskId(null); setTaskDraft(emptyTask()); setCreatingTask(true); clearFormError(); };
+  const startTask = (parentId: string | null = null) => {
+    setEditingTaskId(null); setNewTaskParentId(parentId);
+    setTaskDraft(emptyTask()); setCreatingTask(true); setReturnToMode(mode); clearFormError();
+  };
   const startEditTask = (task: PlannerTask) => {
-    setCreatingTask(false); setEditingTaskId(task.id);
+    setCreatingTask(false); setEditingTaskId(task.id); setNewTaskParentId(null); setReturnToMode(mode);
     setTaskDraft({ title: task.title, description: task.description, due_date: task.due_date ?? '', priority: task.priority });
     setMode('list'); clearFormError();
   };
@@ -174,16 +156,24 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
     const input = { title: taskDraft.title.trim(), description: taskDraft.description.trim(), due_date: taskDraft.due_date || null, priority: taskDraft.priority };
     const ok = editingTaskId
       ? await planner.updateTask(editingTaskId, input)
-      : await planner.createTask({ ...input, project_id: selected.id });
+      : await planner.createTask({ ...input, project_id: selected.id, parent_task_id: newTaskParentId });
     if (ok) {
-      setCreatingTask(false); setEditingTaskId(null); setTaskDraft(emptyTask()); clearFormError();
+      setCreatingTask(false); setEditingTaskId(null); setNewTaskParentId(null); setTaskDraft(emptyTask()); setMode(returnToMode); clearFormError();
     }
   };
   const removeTask = async (task: PlannerTask) => {
     if (!window.confirm('Xóa công việc “' + task.title + '”?')) return;
     await planner.deleteTask(task.id);
   };
-  const cancelTask = () => { setCreatingTask(false); setEditingTaskId(null); setTaskDraft(emptyTask()); clearFormError(); };
+  const cancelTask = () => { setCreatingTask(false); setEditingTaskId(null); setNewTaskParentId(null); setTaskDraft(emptyTask()); setMode(returnToMode); clearFormError(); };
+  const moveKanbanTask = (taskId: string, targetStatus: PlannerTaskStatus) => {
+    const patch = kanbanMovePatch(projectTasks,taskId,targetStatus);
+    if (patch) void planner.updateTask(taskId,patch);
+  };
+  const reparentMapTask = (taskId: string, parentId: string | null) => {
+    if (!mayParentPlannerTask(projectTasks,taskId,parentId)) return;
+    void planner.updateTask(taskId,{parent_task_id:parentId,map_x:null,map_y:null});
+  };
 
   return <div className="tanooki-planner-page">
     <header className="tanooki-planner-header">
@@ -259,10 +249,11 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
         </div>
         <div className="tanooki-planner-tasks-bar">
           <div><h3>Công việc <span>{projectTasks.length}</span></h3><p>Nhấn vào trạng thái để cập nhật tiến độ.</p></div>
-          <button type="button" className="tanooki-planner-primary" disabled={selected.status === 'archived'} onClick={startTask}><Plus size={17} /> Thêm việc</button>
+          <button type="button" className="tanooki-planner-primary" disabled={selected.status === 'archived'} onClick={() => startTask()}><Plus size={17} /> Thêm việc</button>
         </div>
         {(creatingTask || editingTaskId) && <form className="tanooki-planner-form" onSubmit={event => { void saveTask(event); }}>
-          <h3>{editingTaskId ? 'Chỉnh sửa công việc' : 'Thêm công việc mới'}</h3>
+          <h3>{editingTaskId ? 'Chỉnh sửa công việc' : newTaskParentId ? 'Thêm nhánh con' : 'Thêm công việc mới'}</h3>
+          {newTaskParentId && <p className="tanooki-planner-form-parent">Thuộc nhánh: {projectTasks.find(t => t.id === newTaskParentId)?.title ?? 'Dự án'}</p>}
           <label>Tên công việc <input required maxLength={160} value={taskDraft.title} onChange={e => setTaskDraft(v => ({ ...v, title: e.target.value }))} placeholder="Ví dụ: Hoàn thiện thiết kế nhân vật" /></label>
           <label>Mô tả (tùy chọn) <textarea rows={2} maxLength={4000} value={taskDraft.description} onChange={e => setTaskDraft(v => ({ ...v, description: e.target.value }))} /></label>
           <div className="tanooki-planner-form-grid">
@@ -277,25 +268,26 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
         <div className="tanooki-planner-tabs" role="group" aria-label="Kiểu hiển thị kế hoạch">
           <button type="button" aria-pressed={mode === 'list'} className={mode === 'list' ? 'is-active' : ''} onClick={() => setMode('list')}><LayoutList size={17} /> Danh sách</button>
           <button type="button" aria-pressed={mode === 'board'} className={mode === 'board' ? 'is-active' : ''} onClick={() => setMode('board')}><Columns3 size={17} /> Kanban</button>
-          <button type="button" aria-pressed={mode === 'map'} className={mode === 'map' ? 'is-active' : ''} onClick={() => setMode('map')}><GitBranch size={17} /> Sơ đồ</button>
+          <button type="button" aria-pressed={mode === 'map'} className={mode === 'map' ? 'is-active' : ''} onClick={() => setMode('map')}><GitBranch size={17} /> Mind Map</button>
         </div>
-        {mode === 'map' ? <PlannerMapPreview project={selected} tasks={projectTasks} onEditTask={startEditTask} /> : !projectTasks.length ? (
+        {mode === 'map' ? <PlannerMindMap
+          project={selected} tasks={projectTasks} busy={planner.saving || selected.status === 'archived'}
+          onAddChild={parentId => startTask(parentId)}
+          onEditTask={startEditTask}
+          onMoveNode={(taskId,x,y) => { void planner.updateTask(taskId,{map_x:x,map_y:y}); }}
+          onReparent={reparentMapTask}
+        /> : !projectTasks.length ? (
           <div className="tanooki-planner-empty"><ClipboardList size={35} /><strong>Chưa có công việc</strong><p>Thêm các việc nhỏ để tự động tính tiến độ dự án.</p></div>
         ) : mode === 'list' ? (
           <div className="tanooki-planner-task-list">
             {projectTasks.map(task => <TaskCard key={task.id} task={task} busy={planner.saving || selected.status === 'archived'}
               onStatus={status => { void planner.changeTaskStatus(task.id, status); }} onEdit={() => startEditTask(task)} onDelete={() => { void removeTask(task); }} />)}
           </div>
-        ) : (
-          <div className="tanooki-planner-board" aria-label="Bảng Kanban">
-            {getPlannerBoardGroups(projectTasks).map(group => <section key={group.status} className="tanooki-planner-column">
-              <h4>{group.label}<span>{group.tasks.length}</span></h4>
-              {group.tasks.length ? group.tasks.map(task => <TaskCard key={task.id} task={task} busy={planner.saving || selected.status === 'archived'}
-                onStatus={status => { void planner.changeTaskStatus(task.id, status); }} onEdit={() => startEditTask(task)} onDelete={() => { void removeTask(task); }} />) :
-                <p className="tanooki-planner-column-empty">Chưa có công việc</p>}
-            </section>)}
-          </div>
-        )}
+        ) : <PlannerKanbanBoard
+          tasks={projectTasks} busy={planner.saving || selected.status === 'archived'}
+          onMove={moveKanbanTask} onEdit={startEditTask} onDelete={task => { void removeTask(task); }}
+        />}
+
         {selected.status === 'archived' && <p role="status" className="tanooki-planner-archived-note">Dự án đã lưu trữ. Khôi phục dự án trước khi thêm hoặc sửa công việc.</p>}
       </>}
     </div>

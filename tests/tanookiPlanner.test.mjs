@@ -147,8 +147,8 @@ test('desktop and iPhone navigation includes Planner without Notes toolbar, and 
   assert.match(hook,/localStorage\.setItem\(GUEST_PLANNER_KEY/);
   assert.match(hook,/\.eq\('user_id', userId\)/);
   assert.match(workspace,/getPlannerProgress/);
-  assert.match(workspace,/getPlannerBoardGroups/);
-  assert.match(workspace,/PlannerMapPreview/);
+  assert.match(workspace,/PlannerKanbanBoard/);
+  assert.match(workspace,/PlannerMindMap/);
 });
 
 test.after(async () => { await db.close(); });
