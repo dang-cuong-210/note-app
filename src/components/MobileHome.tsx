@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Archive, ArchiveRestore, ArrowLeft, CalendarCheck, ChevronRight, Copy, Edit3, FileText, Folder, Pin, PinOff, Plus, Search, Settings, Trash2 } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Archive, ArchiveRestore, ArrowLeft, CalendarCheck, Check, ChevronRight, Copy, Edit3, FileText, Folder, Palette, Pin, PinOff, Plus, Search, Settings, Sparkles, Trash2, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Folder as FolderRecord, Note } from '@/types';
 import type { ViewType } from '@/lib/navigation';
@@ -206,8 +207,39 @@ export function NotebookCard({ workspaceId, folder, index, count, onClick, compa
   const [dragPreview, setDragPreview] = useState<{ id: string; x: number; y: number } | null>(null);
   const previewStickers = stickers.map(item => dragPreview?.id === item.id ? { ...item, x: dragPreview.x, y: dragPreview.y } : item);
   const [internalEditing, setInternalEditing] = useState(false);
+  const [editorTab, setEditorTab] = useState<'cover' | 'stickers'>('cover');
+  const editorSheetRef = useRef<HTMLElement | null>(null);
   const editing = editingOverride ?? internalEditing;
-  const changeEditing = (open: boolean) => { if (editingOverride === undefined) setInternalEditing(open); onEditingOverrideChange?.(open); };
+  const changeEditing = (open: boolean) => {
+    if (editingOverride === undefined) setInternalEditing(open);
+    if (open) setEditorTab('cover');
+    else { setSelected(null); setDragPreview(null); dragRef.current = null; }
+    onEditingOverrideChange?.(open);
+  };
+  useEffect(() => {
+    if (!editing) return;
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = 'hidden';
+    editorSheetRef.current?.querySelector<HTMLButtonElement>('[data-cover-editor-close]')?.focus();
+    const onKeydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        if (editingOverride === undefined) setInternalEditing(false);
+        onEditingOverrideChange?.(false);
+      } else if (event.key === 'Tab' && editorSheetRef.current) {
+        const focusable = Array.from(editorSheetRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), summary')).filter(node => node.getClientRects().length > 0);
+        if (!focusable.length) return;
+        if (event.shiftKey && document.activeElement === focusable[0]) {
+          event.preventDefault(); focusable[focusable.length - 1].focus();
+        } else if (!event.shiftKey && document.activeElement === focusable[focusable.length - 1]) {
+          event.preventDefault(); focusable[0].focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeydown);
+    return () => { document.body.style.overflow = previousOverflow; document.removeEventListener('keydown', onKeydown); previousFocus?.focus(); };
+  }, [editing, editingOverride, onEditingOverrideChange]);
   const [error, setError] = useState(false);
   const [cloudReady, setCloudReady] = useState(false);
   const [cloudError, setCloudError] = useState(false);
@@ -252,23 +284,54 @@ export function NotebookCard({ workspaceId, folder, index, count, onClick, compa
     }, 600);
     return () => window.clearTimeout(timer);
   }, [guest, cloudReady, workspaceId, folder.id, color, coverTitle, coverImage, stickers, writeRetry]);
-  return <div className={`min-w-0 flex flex-col gap-2${compact ? ' tanooki-mobile-notebook-card is-compact' : ''}`}>
+  return <>
+    <div className={`min-w-0 flex flex-col gap-2${compact ? ' tanooki-mobile-notebook-card is-compact' : ''}`}>
     <button type="button" className="min-w-0 flex flex-col gap-2 text-left rounded-lg" data-mobile-context-kind="folder" data-mobile-context-id={folder.id} data-mobile-context-title={folder.name} data-mobile-context-detail={`${count} ghi chú`} onClick={onClick} aria-label={folder.name}>
       <span className={`relative flex w-full aspect-[3/4] items-center justify-center overflow-hidden rounded-r-lg rounded-l-sm shadow-md ${compact ? 'p-2' : 'p-5'}`} style={{ backgroundColor: color, backgroundImage: coverImage ? 'url(' + coverImage + ')' : undefined, backgroundSize: 'cover', backgroundPosition: 'center', color: '#fff8ed', borderLeft: compact ? '6px solid rgba(0,0,0,.18)' : '9px solid rgba(0,0,0,.18)' }}><span className={`w-full border border-white/40 rounded text-center break-words line-clamp-4 ${compact ? 'p-1' : 'p-3'}`} style={{ backgroundColor: coverImage ? "rgba(0,0,0,.55)" : undefined }}>{coverTitle || folder.name}</span>{stickers.map(item => <span key={item.id} aria-hidden="true" className="absolute pointer-events-none" style={{ left: item.x + "%", top: item.y + "%", fontSize: item.size, transform: "translate(-50%, -50%) rotate(" + item.rotation + "deg)" }}>{item.symbol}</span>)}</span>
       <strong className="truncate w-full">{folder.name}</strong><small style={{ color: 'var(--text-secondary)' }}>{count} ghi chú</small>
     </button>
     {showEditButton && <button type="button" className="text-xs p-2 text-left" disabled={!guest && !cloudReady} aria-expanded={editing} onClick={() => changeEditing(!editing)}>Chỉnh sửa bìa</button>}
-    {editingOverride !== undefined && editing && <button type="button" className="text-xs p-1 text-left" onClick={() => changeEditing(false)}>Đóng chỉnh sửa bìa</button>}
-    {editing && <div className="grid grid-cols-4 gap-2">{notebookColors.map(value => <button type="button" key={value} aria-label={'Màu ' + value} aria-pressed={color === value} className="rounded-full h-9 border" style={{ backgroundColor: value, outline: color === value ? '2px solid currentColor' : undefined }} onClick={() => { try { localStorage.setItem(storageKey, value); setColor(value); setError(false); } catch { setError(true); } }} />)}</div>}
-    {editing && <div className="flex flex-col gap-2">
+    {editing && typeof document !== 'undefined' && createPortal(
+      <div className="tanooki-notebook-editor-overlay">
+        <section ref={editorSheetRef} className="tanooki-notebook-editor-sheet" role="dialog" aria-modal="true" aria-label="Chỉnh sửa bìa sổ tay">
+          <header className="tanooki-notebook-editor-header">
+            <div><strong>Chỉnh sửa bìa</strong><small>{folder.name}</small></div>
+            <button type="button" data-cover-editor-close className="tanooki-notebook-editor-close" aria-label="Đóng chỉnh sửa bìa" onClick={() => changeEditing(false)}><X size={22} /></button>
+          </header>
+          <div className="tanooki-notebook-editor-tabs" role="tablist" aria-label="Công cụ chỉnh sửa">
+            <button type="button" role="tab" aria-selected={editorTab === 'cover'} className={editorTab === 'cover' ? 'is-active' : ''} onClick={() => setEditorTab('cover')}><Palette size={18} /> Bìa</button>
+            <button type="button" role="tab" aria-selected={editorTab === 'stickers'} className={editorTab === 'stickers' ? 'is-active' : ''} onClick={() => setEditorTab('stickers')}><Sparkles size={18} /> Sticker</button>
+          </div>
+          <div className="tanooki-notebook-editor-body">
+            {!guest && !cloudReady ? <p className="tanooki-notebook-editor-loading" role="status">{cloudError ? 'Chưa tải được bìa. Hãy thử lại.' : 'Đang tải bìa sổ tay…'}</p> : editorTab === 'cover' ? (
+              <div className="tanooki-notebook-editor-cover-tab" role="tabpanel">
+                <div className="tanooki-notebook-editor-preview-wrap">
+                  <div className="tanooki-notebook-editor-preview" style={{ backgroundColor: color, backgroundImage: coverImage ? 'url(' + coverImage + ')' : undefined, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+                    <span style={{ backgroundColor: coverImage ? 'rgba(0,0,0,.55)' : undefined }}>{coverTitle || folder.name}</span>
+                    {stickers.map(item => <span key={item.id} aria-hidden="true" className="absolute pointer-events-none" style={{ left: item.x + '%', top: item.y + '%', fontSize: item.size, transform: 'translate(-50%, -50%) rotate(' + item.rotation + 'deg)' }}>{item.symbol}</span>)}
+                  </div>
+                  <small>Xem trước bìa</small>
+                </div>
+                <div className="tanooki-notebook-editor-compact-form">
+                  <span className="tanooki-notebook-editor-label">Màu bìa</span>
+
+    <div className="tanooki-notebook-editor-colors">{notebookColors.map(value => <button type="button" key={value} aria-label={'Màu ' + value} aria-pressed={color === value} className="rounded-full h-9 border" style={{ backgroundColor: value, outline: color === value ? '2px solid currentColor' : undefined }} onClick={() => { try { localStorage.setItem(storageKey, value); setColor(value); setError(false); } catch { setError(true); } }} />)}</div>
+    <div className="tanooki-notebook-editor-cover-fields">
       <label className="text-xs">Tiêu đề bìa<input className="w-full border rounded p-2 bg-transparent" maxLength={80} value={coverTitle} placeholder={folder.name} onChange={event => { const value = event.target.value; try { localStorage.setItem(storageKey + ':title', value); setCoverTitle(value); setError(false); } catch { setError(true); } }} /></label>
       <label className="text-xs">Ảnh bìa<input className="w-full text-xs" type="file" accept="image/png,image/jpeg,image/webp" onChange={event => { const file = event.target.files?.[0]; if (!file) return; if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 500000) { setError(true); return; } const reader = new FileReader(); reader.onerror = () => setError(true); reader.onload = () => { if (typeof reader.result !== 'string') return; try { localStorage.setItem(storageKey + ':image', reader.result); setCoverImage(reader.result); setError(false); } catch { setError(true); } }; reader.readAsDataURL(file); }} /></label>
       <small>PNG, JPG, WebP · tối đa 500 KB</small>
       {coverImage && <button type="button" className="text-xs text-left" onClick={() => { try { localStorage.removeItem(storageKey + ':image'); setCoverImage(''); setError(false); } catch { setError(true); } }}>Xóa ảnh bìa</button>}
-    </div>}
-    {editing && <div className="flex flex-col gap-2">
+    </div>
+                  <span className="tanooki-notebook-editor-note">Các thay đổi được lưu tự động. Tên thư mục không thay đổi khi sửa tiêu đề bìa.</span>
+
+                </div>
+              </div>
+            ) : (
+              <div className="tanooki-notebook-editor-sticker-tab" role="tabpanel">
+
+    <div className="tanooki-notebook-editor-sticker-fields">
       <span className="text-xs font-semibold">Sticker</span>
-      <div className="relative w-full aspect-[3/4] overflow-hidden rounded-lg" style={{ backgroundColor: color, backgroundImage: coverImage ? 'url(' + coverImage + ')' : undefined, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <div className="tanooki-notebook-editor-sticker-preview relative w-full aspect-[3/4] overflow-hidden rounded-lg" style={{ backgroundColor: color, backgroundImage: coverImage ? 'url(' + coverImage + ')' : undefined, backgroundSize: 'cover', backgroundPosition: 'center' }}>
         <span className="absolute inset-0 flex items-center justify-center text-center p-4 pointer-events-none" style={{color:'#fff8ed'}}>{coverTitle || folder.name}</span>
         {previewStickers.map(item => <button type="button" key={item.id} aria-label={'Di chuyển sticker ' + item.symbol} aria-pressed={selected === item.id} className="absolute cursor-move" style={{touchAction:'none',left:item.x+'%',top:item.y+'%',fontSize:item.size,transform:'translate(-50%, -50%) rotate('+item.rotation+'deg)',outline:selected===item.id?'1px dashed white':undefined}}
           onPointerDown={event => { if (event.button !== 0) return; const bounds=event.currentTarget.parentElement?.getBoundingClientRect(); if (!bounds || !bounds.width || !bounds.height) return; event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); setSelected(item.id); dragRef.current={id:item.id,bounds,x:item.x,y:item.y}; }}
@@ -284,8 +347,19 @@ export function NotebookCard({ workspaceId, folder, index, count, onClick, compa
         {([{ key: 'x', label: 'Ngang', min: 10, max: 90 }, { key: 'y', label: 'Dọc', min: 10, max: 90 }, { key: 'rotation', label: 'Xoay', min: -180, max: 180 }, { key: 'size', label: 'Kích thước', min: 16, max: 56 }] as const).map(control => <label key={control.key} className="text-xs">{control.label}<input className="w-full" type="range" min={control.min} max={control.max} value={activeSticker[control.key]} onChange={event => updateSticker(activeSticker.id, { [control.key]: Number(event.target.value) })} /></label>)}
         <button type="button" className="text-xs text-left" onClick={() => { saveStickers(stickers.filter(item => item.id !== activeSticker.id)); setSelected(null); }}>Xóa sticker</button>
       </div>}
-    </div>}
-    {cloudError && <div role="alert" className="text-xs">Chưa đồng bộ bìa. <button type="button" onClick={() => { if (cloudReady) { lastCloudPayload.current = ""; setWriteRetry(v => v+1); } else setRetry(v => v+1); }}>Thử lại</button></div>}
-    {error && <small role="alert">Không thể lưu bìa. Kiểm tra định dạng, kích thước ảnh hoặc dung lượng thiết bị.</small>}
-  </div>;
+    </div>
+              </div>
+            )}
+            {cloudError && <p role="alert" className="tanooki-notebook-editor-error">Chưa đồng bộ bìa. <button type="button" onClick={() => { if (cloudReady) { lastCloudPayload.current = ''; setWriteRetry(v => v+1); } else setRetry(v => v+1); }}>Thử lại</button></p>}
+            {error && <p role="alert" className="tanooki-notebook-editor-error">Không thể lưu bìa. Kiểm tra định dạng, kích thước ảnh hoặc dung lượng thiết bị.</p>}
+          </div>
+          <footer className="tanooki-notebook-editor-footer">
+            <span role="status">{guest ? 'Lưu trên thiết bị' : cloudError ? 'Đang chờ đồng bộ' : !cloudReady ? 'Đang tải bìa' : 'Tự động lưu'}</span>
+            <button type="button" onClick={() => changeEditing(false)}><Check size={18} aria-hidden="true" /> Xong</button>
+          </footer>
+        </section>
+      </div>,
+      document.body
+    )}
+  </>;
 }
