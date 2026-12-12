@@ -129,7 +129,7 @@ await db.exec([
 ].join('\n'));
 for (const filename of [
   '20261212050407_tanooki_planner_foundation.sql',
-  '20261212060000_planner_mindmap_graph.sql',
+  '20261212051300_planner_mindmap_graph.sql',
 ]) {
   const sql=await readFile(new URL('../supabase/migrations/'+filename,import.meta.url),'utf8');
   await db.exec(sql);
