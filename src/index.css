@@ -2125,3 +2125,147 @@ input[data-global-search]:focus-visible {
     padding: 3px 0; color: var(--text-secondary); font-size: 12px;
   }
 }
+
+
+/* Tanooki Planner: shared project/task views for iPhone and desktop. */
+@layer components {
+  .tanooki-planner-page { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; height: 100%; overflow: hidden; background: var(--bg-secondary); color: var(--text); }
+  .tanooki-planner-header { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 16px; min-height: 75px; padding: 12px 22px; border-bottom: 1px solid var(--border); background: var(--bg); }
+  .tanooki-planner-home { display: inline-flex; min-width: 0; min-height: 45px; align-items: center; gap: 7px; font-family: var(--font-brand); font-size: 21px; font-weight: 800; }
+  .tanooki-planner-home .tanooki-mark { width: 37px; height: 37px; }
+  .tanooki-planner-header-title { display: flex; align-items: center; gap: 9px; }
+  .tanooki-planner-header-title > svg { color: var(--accent); }
+  .tanooki-planner-header-title h1 { margin: 0; font-size: 18px; font-weight: 750; }
+  .tanooki-planner-header-title p { margin: 3px 0 0; color: var(--text-tertiary); font-size: 12px; }
+  .tanooki-planner-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; padding: 26px max(22px, calc((100% - 1120px) / 2)) 48px; }
+  .tanooki-planner-guest-note, .tanooki-planner-archived-note { margin: 0 0 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); padding: 11px 13px; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
+  .tanooki-planner-loading, .tanooki-planner-empty { display: flex; min-height: 200px; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 1px dashed var(--border); border-radius: 18px; padding: 24px; text-align: center; color: var(--text-tertiary); }
+  .tanooki-planner-empty strong { color: var(--text); font-size: 17px; }
+  .tanooki-planner-empty p { max-width: 340px; margin: 0; font-size: 13px; line-height: 1.55; }
+  .tanooki-planner-error { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 15px; border: 1px solid var(--danger); border-radius: 12px; background: var(--bg); padding: 12px; color: var(--danger); font-size: 13px; }
+  .tanooki-planner-error button { display: inline-flex; flex: none; align-items: center; gap: 5px; min-height: 40px; font-weight: 650; }
+  .tanooki-planner-overview-top, .tanooki-planner-tasks-bar { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 18px; }
+  .tanooki-planner-overview-top h2, .tanooki-planner-project-title h2 { margin: 0; font-size: 27px; font-weight: 750; letter-spacing: -.025em; }
+  .tanooki-planner-overview-top p, .tanooki-planner-project-title p, .tanooki-planner-tasks-bar p { margin: 5px 0 0; color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+  .tanooki-planner-primary { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; background: var(--accent); padding: 10px 16px; color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .tanooki-planner-primary:disabled { opacity: .5; cursor: not-allowed; }
+  .tanooki-planner-overview-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 2px 14px; color: var(--text-tertiary); font-size: 12px; }
+  .tanooki-planner-overview-tools label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+  .tanooki-planner-overview-tools input { width: 17px; height: 17px; accent-color: var(--accent); }
+  .tanooki-planner-project-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); align-items: stretch; gap: 14px; }
+  .tanooki-planner-project-card { display: flex; min-width: 0; min-height: 224px; flex-direction: column; gap: 10px; border: 1px solid var(--border); border-radius: 18px; background: var(--bg); padding: 18px; text-align: left; box-shadow: 0 5px 19px rgb(60 47 38 / 5%); }
+  .tanooki-planner-project-card:hover { border-color: var(--accent); }
+  .tanooki-planner-project-icon { display: grid; width: 41px; height: 41px; place-items: center; border-radius: 13px; background: var(--accent-light); color: var(--accent); }
+  .tanooki-planner-project-card > strong { display: block; overflow: hidden; font-size: 17px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+  .tanooki-planner-project-card > p { display: -webkit-box; min-height: 22px; margin: 0; overflow: hidden; color: var(--text-secondary); font-size: 12px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .tanooki-planner-progress { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
+  .tanooki-planner-progress > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-secondary); }
+  .tanooki-planner-progress strong { color: var(--accent); font-weight: 750; font-variant-numeric: tabular-nums; }
+  .tanooki-planner-progress progress { width: 100%; height: 8px; border: 0; border-radius: 99px; overflow: hidden; background: var(--bg-tertiary); accent-color: var(--accent); }
+  .tanooki-planner-progress progress::-webkit-progress-bar { border-radius: 99px; background: var(--bg-tertiary); }
+  .tanooki-planner-progress progress::-webkit-progress-value { border-radius: 99px; background: var(--accent); }
+  .tanooki-planner-progress small { color: var(--text-tertiary); font-size: 11px; }
+  .tanooki-planner-project-card-foot { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 7px; margin-top: auto; }
+  .tanooki-planner-deadline { display: inline-flex; max-width: 100%; align-items: center; gap: 5px; color: var(--text-tertiary); font-size: 11px; white-space: normal; }
+  .tanooki-planner-deadline svg { flex: none; }
+  .tanooki-planner-deadline.is-overdue { color: var(--danger); font-weight: 700; }
+  .tanooki-planner-deadline.is-today { color: var(--accent); font-weight: 700; }
+  .tanooki-planner-deadline.is-done { color: #3c985f; }
+  .tanooki-planner-project-card-foot > svg { flex: none; color: var(--accent); }
+  .tanooki-planner-form { display: grid; gap: 13px; margin: 0 0 20px; border: 1px solid var(--border); border-radius: 17px; background: var(--bg); padding: 20px; }
+  .tanooki-planner-form h3 { margin: 0; font-size: 17px; font-weight: 750; }
+  .tanooki-planner-form label { display: grid; min-width: 0; gap: 6px; color: var(--text-secondary); font-size: 12px; font-weight: 650; }
+  .tanooki-planner-form input, .tanooki-planner-form textarea, .tanooki-planner-form select {
+    width: 100%; min-width: 0; min-height: 43px; border: 1px solid var(--border);
+    border-radius: 11px; background: var(--bg); color: var(--text);
+    padding: 9px 12px; font-size: 16px; outline: 0;
+  }
+  .tanooki-planner-form textarea { resize: vertical; }
+  .tanooki-planner-form input:focus-visible, .tanooki-planner-form textarea:focus-visible, .tanooki-planner-form select:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent-light); }
+  .tanooki-planner-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tanooki-planner-form-error { margin: 0; color: var(--danger); font-size: 12px; }
+  .tanooki-planner-form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .tanooki-planner-form-actions > button:not(.tanooki-planner-primary) { min-height: 44px; border: 1px solid var(--border); border-radius: 11px; padding: 10px 14px; font-size: 13px; }
+  .tanooki-planner-back { display: inline-flex; min-height: 40px; align-items: center; gap: 7px; margin-bottom: 17px; color: var(--accent); font-size: 13px; font-weight: 700; }
+  .tanooki-planner-project-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+  .tanooki-planner-project-title > div:first-child { min-width: 0; }
+  .tanooki-planner-project-title h2 { overflow-wrap: anywhere; }
+  .tanooki-planner-due { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; color: var(--text-tertiary); font-size: 12px; }
+  .tanooki-planner-project-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .tanooki-planner-project-actions button { display: inline-flex; min-height: 39px; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 10px; padding: 7px 11px; background: var(--bg); font-size: 12px; font-weight: 600; }
+  .tanooki-planner-project-actions .is-danger { color: var(--danger); }
+  .tanooki-planner-project-actions button:disabled { opacity: .4; }
+  .tanooki-planner-summary { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+  .tanooki-planner-summary > * { display: flex; flex-direction: column; min-height: 105px; justify-content: center; gap: 8px; border: 1px solid var(--border); border-radius: 15px; background: var(--bg); padding: 15px; }
+  .tanooki-planner-summary > div:not(.tanooki-planner-progress) strong { font-size: 25px; font-weight: 750; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .tanooki-planner-summary > div:not(.tanooki-planner-progress) span { color: var(--text-tertiary); font-size: 12px; }
+  .tanooki-planner-tasks-bar h3 { margin: 0; font-size: 19px; font-weight: 750; }
+  .tanooki-planner-tasks-bar h3 span { color: var(--text-tertiary); font-size: 14px; }
+  .tanooki-planner-tabs { display: inline-flex; max-width: 100%; align-items: center; gap: 4px; margin-bottom: 17px; border: 1px solid var(--border); border-radius: 13px; background: var(--bg); padding: 4px; }
+  .tanooki-planner-tabs button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 7px; border-radius: 10px; padding: 8px 13px; color: var(--text-secondary); font-size: 12px; font-weight: 650; }
+  .tanooki-planner-tabs button.is-active { background: var(--accent-light); color: var(--accent); }
+  .tanooki-planner-task-list { display: grid; gap: 10px; }
+  .tanooki-planner-task-card { display: flex; min-width: 0; flex-direction: column; gap: 10px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); padding: 14px 15px; }
+  .tanooki-planner-task-card.is-done { opacity: .82; }
+  .tanooki-planner-task-title { display: flex; min-width: 0; align-items: flex-start; gap: 10px; }
+  .tanooki-planner-task-title > button { width: 32px; height: 32px; flex: none; display: grid; place-items: center; color: var(--accent); }
+  .tanooki-planner-task-title > div { min-width: 0; flex: 1; padding-top: 5px; }
+  .tanooki-planner-task-title strong { display: block; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+  .tanooki-planner-task-card.is-done .tanooki-planner-task-title strong { text-decoration: line-through; color: var(--text-secondary); }
+  .tanooki-planner-task-title p { margin: 5px 0 0; color: var(--text-secondary); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tanooki-planner-task-footer { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 7px; padding-left: 42px; }
+  .tanooki-planner-priority { border-radius: 6px; background: var(--danger-light); padding: 4px 6px; color: var(--danger); font-size: 10px; font-weight: 650; }
+  .tanooki-planner-status-select { margin-left: auto; }
+  .tanooki-planner-status-select select { max-width: 130px; min-height: 38px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); padding: 5px 6px; color: var(--text); font-size: 12px; }
+  .tanooki-planner-card-action { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 9px; color: var(--text-secondary); }
+  .tanooki-planner-card-action:hover { background: var(--bg-secondary); }
+  .tanooki-planner-card-action.is-danger { color: var(--danger); }
+  .tanooki-planner-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .tanooki-planner-column { min-width: 0; min-height: 180px; border: 1px solid var(--border); border-radius: 15px; background: color-mix(in srgb, var(--bg-secondary) 77%, var(--bg)); padding: 11px; }
+  .tanooki-planner-column > h4 { display: flex; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 4px 3px; font-size: 13px; font-weight: 750; }
+  .tanooki-planner-column > h4 span { color: var(--text-tertiary); }
+  .tanooki-planner-column .tanooki-planner-task-card { margin-bottom: 8px; padding: 11px; }
+  .tanooki-planner-column .tanooki-planner-task-footer { padding-left: 0; }
+  .tanooki-planner-column-empty { margin: 10px 0; color: var(--text-tertiary); font-size: 12px; text-align: center; }
+  .tanooki-planner-map { border: 1px solid var(--border); border-radius: 18px; background: var(--bg); padding: 23px; }
+  .tanooki-planner-map-root { display: flex; max-width: 260px; flex-direction: column; align-items: center; gap: 6px; margin: 0 auto 24px; border: 2px solid var(--accent); border-radius: 16px; background: var(--accent-light); padding: 17px; color: var(--accent); text-align: center; }
+  .tanooki-planner-map-root strong { font-size: 15px; overflow-wrap: anywhere; }
+  .tanooki-planner-map-root span { font-size: 12px; }
+  .tanooki-planner-map-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+  .tanooki-planner-map-branch { position: relative; min-width: 0; border: 1px solid var(--border); border-radius: 13px; background: var(--bg-secondary); padding: 12px; }
+  .tanooki-planner-map-branch::before { position: absolute; width: 2px; height: 18px; top: -19px; left: 50%; background: var(--accent); content: ''; opacity: .5; }
+  .tanooki-planner-map-branch h3 { margin: 0 0 10px; font-size: 13px; font-weight: 750; }
+  .tanooki-planner-map-branch h3 span { margin-left: 4px; color: var(--text-tertiary); }
+  .tanooki-planner-map-branch p { color: var(--text-tertiary); font-size: 12px; }
+  .tanooki-planner-map-node { display: flex; width: 100%; min-height: 54px; flex-direction: column; justify-content: center; gap: 4px; margin-top: 8px; border-left: 3px solid var(--accent); border-radius: 9px; background: var(--bg); padding: 9px; text-align: left; font-size: 12px; font-weight: 650; overflow-wrap: anywhere; }
+  .tanooki-planner-map-node small { color: var(--text-tertiary); font-size: 10px; }
+  .tanooki-planner-map-note { margin: 17px 0 0; color: var(--text-tertiary); font-size: 11px; line-height: 1.5; }
+  .tanooki-mobile-home-view-icon.is-planner { background: color-mix(in srgb, var(--accent) 13%, var(--bg)); color: var(--accent); }
+  .tanooki-planner-page :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 900px) {
+    .tanooki-planner-header { padding: 12px 17px; }
+    .tanooki-planner-header-title p { display: none; }
+    .tanooki-planner-scroll { padding: 20px 17px calc(36px + env(safe-area-inset-bottom)); }
+    .tanooki-planner-board { grid-template-columns: none; grid-auto-columns: minmax(250px, 75vw); grid-auto-flow: column; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 10px; scroll-snap-type: x mandatory; }
+    .tanooki-planner-column { scroll-snap-align: start; }
+    .tanooki-planner-map { overflow-x: auto; }
+    .tanooki-planner-map-groups { min-width: 650px; }
+  }
+  @media (max-width: 600px) {
+    .tanooki-planner-header { padding-top: calc(8px + env(safe-area-inset-top)); }
+    .tanooki-planner-home span { font-size: 19px; }
+    .tanooki-planner-header-title h1 { font-size: 17px; }
+    .tanooki-planner-overview-top, .tanooki-planner-project-title { align-items: flex-start; flex-direction: column; }
+    .tanooki-planner-overview-top h2, .tanooki-planner-project-title h2 { font-size: 23px; }
+    .tanooki-planner-project-grid { grid-template-columns: minmax(0, 1fr); }
+    .tanooki-planner-summary { grid-template-columns: 1fr 1fr; gap: 9px; }
+    .tanooki-planner-summary > .tanooki-planner-progress { grid-column: 1 / -1; }
+    .tanooki-planner-tasks-bar { align-items: flex-start; }
+    .tanooki-planner-form-grid { grid-template-columns: 1fr; }
+    .tanooki-planner-task-footer { padding-left: 0; }
+    .tanooki-planner-tabs { display: flex; width: 100%; }
+    .tanooki-planner-tabs button { flex: 1; gap: 5px; padding: 8px 6px; }
+    .tanooki-planner-board { grid-auto-columns: minmax(260px, 86vw); }
+    .tanooki-planner-project-actions { justify-content: flex-start; }
+  }
+}
