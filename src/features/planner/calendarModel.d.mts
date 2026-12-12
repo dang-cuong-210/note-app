@@ -1,0 +1,16 @@
+import type { PlannerTask } from './types';
+export function validPlannerDate(value: unknown): boolean;
+export function dateOrdinal(value:string): number|null;
+export function ordinalDate(value:number):string;
+export function offsetPlannerDate(value:string,days:number):string|null;
+export function plannerMonthKey(value:string):string|null;
+export function offsetPlannerMonth(value:string,offset:number):string|null;
+export function getPlannerMonthBounds(month:string):{first:string;last:string;days:number}|null;
+export function validatePlannerDateRange(start:string|null|undefined,due:string|null|undefined):string|null;
+export function getPlannerTaskInterval(task:PlannerTask):{start:string;end:string;hasStart:boolean;hasDue:boolean}|null;
+export type PlannerAgendaItem={task:PlannerTask;kind:'due'|'start'|'ongoing'};
+export type PlannerDayCell={date:string;day:number;month:string;inMonth:boolean;isToday:boolean;agenda:PlannerAgendaItem[];total:number;dueCount:number;hasOverdue:boolean};
+export function getPlannerDayAgenda(tasks:PlannerTask[],date:string):PlannerAgendaItem[];
+export function getPlannerCalendarDays(tasks:PlannerTask[],month:string,today:string):PlannerDayCell[];
+export type PlannerTimelineRow={task:PlannerTask;left:number;span:number;start:string;end:string;startClipped:boolean;endClipped:boolean;isMilestone:boolean;isOverdue:boolean};
+export function getPlannerTimeline(tasks:PlannerTask[],month:string,today:string):{days:string[];rows:PlannerTimelineRow[];unscheduled:PlannerTask[];outsideCount:number;todayIndex:number};

@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowLeft, CalendarDays, CheckCircle2, ChevronRight, Circle, ClipboardList,
-  Columns3, Edit3, FolderKanban, GitBranch, LayoutList, LoaderCircle,
+  Columns3, Edit3, FolderKanban, GitBranch, LayoutList, LoaderCircle, ChartGantt,
   Plus, RotateCw, Trash2,
 } from 'lucide-react';
 import { TanookiMark } from '@/components/TanookiBrand';
 import { usePlannerData } from '@/features/planner/usePlannerData';
 import { PlannerKanbanBoard } from '@/components/PlannerKanbanBoard';
 import { PlannerMindMap } from '@/components/PlannerMindMap';
+import { PlannerCalendarView, PlannerTimelineView } from '@/components/PlannerScheduleViews';
+import { offsetPlannerMonth, validatePlannerDateRange } from '@/features/planner/calendarModel.mjs';
 import { kanbanMovePatch, mayParentPlannerTask } from '@/features/planner/graphModel.mjs';
 import {
   getPlannerProgress, getPlannerDeadlineLabel,
@@ -19,8 +21,8 @@ interface PlannerWorkspaceProps {
   userId: string | null;
   onBackToHome: () => void;
 }
-type TaskDraft = { title: string; description: string; due_date: string; priority: PlannerTaskPriority };
-const emptyTask = (): TaskDraft => ({ title: '', description: '', due_date: '', priority: 'normal' });
+type TaskDraft = { title: string; description: string; start_date: string; due_date: string; priority: PlannerTaskPriority };
+const emptyTask = (): TaskDraft => ({ title: '', description: '', start_date: '', due_date: '', priority: 'normal' });
 const statusLabels: Record<PlannerTaskStatus, string> = { todo: 'Cần làm', doing: 'Đang làm', done: 'Hoàn thành' };
 
 function prettyDate(value: string | null): string {
@@ -79,12 +81,15 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
   const [projectDue, setProjectDue] = useState('');
   const [projectEditing, setProjectEditing] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
-  const [mode, setMode] = useState<'list' | 'board' | 'map'>('list');
+  type PlannerMode = 'list' | 'board' | 'map' | 'calendar' | 'timeline';
+  const [mode, setMode] = useState<PlannerMode>('list');
+  const [scheduleMonth, setScheduleMonth] = useState(() => plannerToday().slice(0,7));
+  const [scheduleDate, setScheduleDate] = useState(() => plannerToday());
   const [creatingTask, setCreatingTask] = useState(false);
   const [taskDraft, setTaskDraft] = useState<TaskDraft>(emptyTask);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [newTaskParentId, setNewTaskParentId] = useState<string | null>(null);
-  const [returnToMode, setReturnToMode] = useState<'list' | 'board' | 'map'>('list');
+  const [returnToMode, setReturnToMode] = useState<PlannerMode>('list');
   const [formError, setFormError] = useState<string | null>(null);
 
   const selected = planner.projects.find(p => p.id === selectedProjectId);
@@ -104,6 +109,8 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
     setNewTaskParentId(null);
     setTaskDraft(emptyTask());
     setMode('list');
+    setScheduleMonth(plannerToday().slice(0,7));
+    setScheduleDate(plannerToday());
     clearFormError();
   };
   const closeProject = () => {
@@ -139,13 +146,13 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
     if (!window.confirm('Xóa dự án “' + selected.name + '” cùng ' + projectTasks.length + ' công việc? Không thể hoàn tác.')) return;
     if (await planner.deleteProject(selected.id)) closeProject();
   };
-  const startTask = (parentId: string | null = null) => {
+  const startTask = (parentId: string | null = null, presetDue?: string) => {
     setEditingTaskId(null); setNewTaskParentId(parentId);
-    setTaskDraft(emptyTask()); setCreatingTask(true); setReturnToMode(mode); clearFormError();
+    setTaskDraft({ ...emptyTask(), due_date: presetDue ?? '' }); setCreatingTask(true); setReturnToMode(mode); clearFormError();
   };
   const startEditTask = (task: PlannerTask) => {
     setCreatingTask(false); setEditingTaskId(task.id); setNewTaskParentId(null); setReturnToMode(mode);
-    setTaskDraft({ title: task.title, description: task.description, due_date: task.due_date ?? '', priority: task.priority });
+    setTaskDraft({ title: task.title, description: task.description, start_date: task.start_date ?? '', due_date: task.due_date ?? '', priority: task.priority });
     setMode('list'); clearFormError();
   };
   const saveTask = async (event: React.FormEvent) => {
@@ -153,7 +160,9 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
     if (!selected) return;
     const invalid = validatePlannerTask(taskDraft.title);
     if (invalid) { setFormError(invalid); return; }
-    const input = { title: taskDraft.title.trim(), description: taskDraft.description.trim(), due_date: taskDraft.due_date || null, priority: taskDraft.priority };
+    const datesError = validatePlannerDateRange(taskDraft.start_date, taskDraft.due_date);
+    if (datesError) { setFormError(datesError); return; }
+    const input = { title: taskDraft.title.trim(), description: taskDraft.description.trim(), start_date: taskDraft.start_date || null, due_date: taskDraft.due_date || null, priority: taskDraft.priority };
     const ok = editingTaskId
       ? await planner.updateTask(editingTaskId, input)
       : await planner.createTask({ ...input, project_id: selected.id, parent_task_id: newTaskParentId });
@@ -169,6 +178,23 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
   const moveKanbanTask = (taskId: string, targetStatus: PlannerTaskStatus) => {
     const patch = kanbanMovePatch(projectTasks,taskId,targetStatus);
     if (patch) void planner.updateTask(taskId,patch);
+  };
+  const shiftScheduleMonth = (offset: number) => {
+    const next = offsetPlannerMonth(scheduleMonth, offset);
+    if (!next) return;
+    setScheduleMonth(next);
+    setScheduleDate(next + '-01');
+  };
+  const selectScheduleDay = (date: string) => {
+    setScheduleDate(date);
+    if (date.slice(0,7) !== scheduleMonth) setScheduleMonth(date.slice(0,7));
+  };
+  const scheduleToday = () => {
+    const today = plannerToday();
+    setScheduleMonth(today.slice(0,7)); setScheduleDate(today);
+  };
+  const toggleTaskDone = (task: PlannerTask) => {
+    void planner.changeTaskStatus(task.id, task.status === 'done' ? 'todo' : 'done');
   };
   const reparentMapTask = (taskId: string, parentId: string | null) => {
     if (!mayParentPlannerTask(projectTasks,taskId,parentId)) return;
@@ -257,7 +283,9 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
           <label>Tên công việc <input required maxLength={160} value={taskDraft.title} onChange={e => setTaskDraft(v => ({ ...v, title: e.target.value }))} placeholder="Ví dụ: Hoàn thiện thiết kế nhân vật" /></label>
           <label>Mô tả (tùy chọn) <textarea rows={2} maxLength={4000} value={taskDraft.description} onChange={e => setTaskDraft(v => ({ ...v, description: e.target.value }))} /></label>
           <div className="tanooki-planner-form-grid">
-            <label>Deadline <input type="date" value={taskDraft.due_date} onChange={e => setTaskDraft(v => ({ ...v, due_date: e.target.value }))} /></label>
+            <label>Ngày bắt đầu <input type="date" value={taskDraft.start_date} max={taskDraft.due_date || undefined}
+              onChange={e => { setTaskDraft(v => ({ ...v, start_date: e.target.value })); setFormError(null); }} /></label>
+            <label>Deadline <input type="date" min={taskDraft.start_date || undefined} value={taskDraft.due_date} onChange={e => setTaskDraft(v => ({ ...v, due_date: e.target.value }))} /></label>
             <label>Độ ưu tiên <select value={taskDraft.priority} onChange={e => setTaskDraft(v => ({ ...v, priority: e.target.value as PlannerTaskPriority }))}>
               <option value="low">Thấp</option><option value="normal">Bình thường</option><option value="high">Cao</option>
             </select></label>
@@ -269,8 +297,21 @@ export function PlannerWorkspace({ userId, onBackToHome }: PlannerWorkspaceProps
           <button type="button" aria-pressed={mode === 'list'} className={mode === 'list' ? 'is-active' : ''} onClick={() => setMode('list')}><LayoutList size={17} /> Danh sách</button>
           <button type="button" aria-pressed={mode === 'board'} className={mode === 'board' ? 'is-active' : ''} onClick={() => setMode('board')}><Columns3 size={17} /> Kanban</button>
           <button type="button" aria-pressed={mode === 'map'} className={mode === 'map' ? 'is-active' : ''} onClick={() => setMode('map')}><GitBranch size={17} /> Mind Map</button>
+          <button type="button" aria-pressed={mode === 'calendar'} className={mode === 'calendar' ? 'is-active' : ''} onClick={() => setMode('calendar')}><CalendarDays size={17} /> Lịch</button>
+          <button type="button" aria-pressed={mode === 'timeline'} className={mode === 'timeline' ? 'is-active' : ''} onClick={() => setMode('timeline')}><ChartGantt size={17} /> Timeline</button>
         </div>
-        {mode === 'map' ? <PlannerMindMap
+        {mode === 'calendar' ? <PlannerCalendarView
+          tasks={projectTasks} month={scheduleMonth} today={today} selectedDate={scheduleDate}
+          readonly={planner.saving || selected.status === 'archived'}
+          onSelectDate={selectScheduleDay} onPreviousMonth={() => shiftScheduleMonth(-1)}
+          onNextMonth={() => shiftScheduleMonth(1)} onToday={scheduleToday}
+          onEditTask={startEditTask} onAddTask={date => startTask(null,date)} onToggleDone={toggleTaskDone}
+        /> : mode === 'timeline' ? <PlannerTimelineView
+          tasks={projectTasks} month={scheduleMonth} today={today}
+          readonly={planner.saving || selected.status === 'archived'}
+          onPreviousMonth={() => shiftScheduleMonth(-1)} onNextMonth={() => shiftScheduleMonth(1)} onToday={scheduleToday}
+          onEditTask={startEditTask} onAddTask={date => startTask(null,date)} onToggleDone={toggleTaskDone}
+        /> : mode === 'map' ? <PlannerMindMap
           project={selected} tasks={projectTasks} busy={planner.saving || selected.status === 'archived'}
           onAddChild={parentId => startTask(parentId)}
           onEditTask={startEditTask}
