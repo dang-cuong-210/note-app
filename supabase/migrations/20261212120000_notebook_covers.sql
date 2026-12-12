@@ -1,6 +1,6 @@
 create table public.notebook_covers (
   user_id uuid not null references auth.users(id) on delete cascade default auth.uid(),
-  folder_id uuid not null references public.folders(id) on delete cascade,
+  folder_id text not null references public.folders(id) on delete cascade,
   color text not null check (color ~ '^#[0-9a-fA-F]{6}$'),
   title text not null default '' check (char_length(title) <= 80),
   image text not null default '' check (char_length(image) <= 670000 and (image = '' or image ~ '^data:image/(png|jpeg|webp);base64,')),
