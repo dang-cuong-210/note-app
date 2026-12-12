@@ -8,10 +8,8 @@ import { McpServer } from "npm:@modelcontextprotocol/sdk@1.25.3/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "npm:@modelcontextprotocol/sdk@1.25.3/server/webStandardStreamableHttp.js";
 import { z } from "npm:zod@4.1.13";
 
-type UserClient = {
-  auth: { getUser: () => Promise<{data:{user:{id:string}|null};error:unknown}> };
-  from: (table:string) => any;
-};
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.57.4";
+type UserClient = Pick<SupabaseClient,"auth"|"from">;
 
 const toolResult = (value:unknown) => ({content:[{type:"text" as const,text:JSON.stringify(value)}]});
 const toolError = (message:string) => ({isError:true,content:[{type:"text" as const,text:message}]});
