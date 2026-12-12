@@ -2269,3 +2269,12 @@ input[data-global-search]:focus-visible {
     .tanooki-planner-project-actions { justify-content: flex-start; }
   }
 }
+
+@layer components {
+  .tanooki-dashboard-planner-link {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 38px; margin-top: 9px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--bg);
+    padding: 7px 12px; color: var(--accent); font-size: 12px; font-weight: 700;
+  }
+  .tanooki-dashboard-planner-link:hover { border-color: var(--accent); }
+}
